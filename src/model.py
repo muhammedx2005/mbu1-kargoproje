@@ -1,4 +1,4 @@
-"""Kargo gecikme tahmini için 5-katlı çapraz doğrulamalı model yöneticisi."""
+"""Kargo gecikme tahmini için 5-Katlı Çapraz Doğrulamalı model yöneticisi."""
 
 import json
 from pathlib import Path
@@ -31,10 +31,10 @@ MODELS_DIR = Path("models")
 
 
 class KargoModelYoneticisi:
-    """Gecikme cezalı ve standart modelleri 5-Fold CV ile eğitir, kıyaslar ve kaydeder."""
+    """5 modeli 5-Fold CV ile eğitir, kıyaslar ve diske kaydeder."""
 
     def __init__(self, rastgele_tohum: int = 42) -> None:
-        """Başlangıç parametrelerini hazırlar."""
+        """Başlangıç yapılarını hazırlar."""
         self.rastgele_tohum = rastgele_tohum
         self.modeller: Dict[str, Any] = {}
         self.sonuclar: Dict[str, Dict[str, Any]] = {}
@@ -46,10 +46,10 @@ class KargoModelYoneticisi:
         self.ozellik_istatistikleri: Dict[str, Dict[str, float]] = {}
 
     def _modelleri_olustur(self, pozitif_agirlik: float) -> Dict[str, Any]:
-        """Dengesiz veri için gecikme cezalı ve standart modelleri oluşturur."""
+        """Şampiyon XGBoost (Gecikme Cezalı / Standart) ve diğer 3 algoritmayı oluşturur."""
         return {
             "XGBoost (Gecikme Cezalı)": XGBClassifier(
-                n_estimators=250,
+                n_estimators=220,
                 max_depth=6,
                 learning_rate=0.05,
                 scale_pos_weight=pozitif_agirlik,
@@ -58,33 +58,31 @@ class KargoModelYoneticisi:
                 n_jobs=-1,
             ),
             "XGBoost (Standart)": XGBClassifier(
-                n_estimators=250,
+                n_estimators=220,
                 max_depth=6,
                 learning_rate=0.05,
                 eval_metric="logloss",
                 random_state=self.rastgele_tohum,
                 n_jobs=-1,
             ),
-            "Random Forest (Gecikme Cezalı)": RandomForestClassifier(
-                n_estimators=200,
+            "Random Forest": RandomForestClassifier(
+                n_estimators=180,
                 max_depth=12,
-                class_weight="balanced",
                 random_state=self.rastgele_tohum,
                 n_jobs=-1,
             ),
-            "Logistic Regression (Gecikme Cezalı)": Pipeline([
+            "Logistic Regression": Pipeline([
                 ("olcekleyici", StandardScaler()),
                 ("model", LogisticRegression(
                     max_iter=1000,
-                    class_weight="balanced",
                     random_state=self.rastgele_tohum,
                 )),
             ]),
-            "MLP (Yapay Sinir Ağı - Standart)": Pipeline([
+            "MLP Yapay Sinir Ağı": Pipeline([
                 ("olcekleyici", StandardScaler()),
                 ("model", MLPClassifier(
                     hidden_layer_sizes=(64, 32),
-                    max_iter=80,
+                    max_iter=70,
                     early_stopping=True,
                     random_state=self.rastgele_tohum,
                 )),
@@ -116,11 +114,10 @@ class KargoModelYoneticisi:
         self.modeller = self._modelleri_olustur(pozitif_agirlik)
         skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=self.rastgele_tohum)
 
-        en_yuksek_skor = -1.0
         sampiyon_olasiliklar: np.ndarray | None = None
 
         for ad, model in self.modeller.items():
-            print(f"[CV] {ad} için 5-Katlı Çapraz Doğrulama çalışıyor...")
+            print(f"[CV] {ad} -> 5-Katlı Çapraz Doğrulama + Test çalışıyor...")
             cv_skorlar = cross_val_score(
                 model,
                 X_train,
@@ -155,8 +152,7 @@ class KargoModelYoneticisi:
                 "auc": metrikler["roc_auc"],
             }
 
-            if "Gecikme Cezalı" in ad and metrikler["roc_auc"] > en_yuksek_skor:
-                en_yuksek_skor = metrikler["roc_auc"]
+            if ad == "XGBoost (Gecikme Cezalı)":
                 self.en_iyi_model_adi = ad
                 self.en_iyi_model = model
                 sampiyon_olasiliklar = y_olasilik
@@ -186,7 +182,7 @@ class KargoModelYoneticisi:
         return dict(sorted(eslesme.items(), key=lambda x: x[1], reverse=True))
 
     def kaydet(self, hedef_klasor: Path = MODELS_DIR) -> None:
-        """Tüm modelleri, 5-Fold CV skorlarını, ROC ve eşik analizini kaydeder."""
+        """Tüm modelleri ve değerlendirme raporlarını diske kaydeder."""
         hedef_klasor.mkdir(parents=True, exist_ok=True)
         joblib.dump(self.en_iyi_model, hedef_klasor / "en_iyi_model.pkl")
         joblib.dump(self.modeller, hedef_klasor / "tum_modeller.pkl")
@@ -204,4 +200,4 @@ class KargoModelYoneticisi:
         with open(hedef_klasor / "metrikler.json", "w", encoding="utf-8") as f:
             json.dump(rapor, f, ensure_ascii=False, indent=2)
 
-        print(f"[MODEL] Tüm modeller ve 5-Fold CV raporları '{hedef_klasor}/' klasörüne kaydedildi.")
+        print(f"[MODEL] 5 model ve şampiyon ({self.en_iyi_model_adi}) kaydedildi.")

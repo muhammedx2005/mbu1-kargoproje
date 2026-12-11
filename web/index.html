@@ -1,20 +1,29 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KargoZeka AI | Akıllı Lojistik Gecikme Tahmin Platformu</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M32 10L52 21V43L32 54L12 43V21L32 10Z' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M21 34L29 26L36 33L44 23' fill='none' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2318181b'/%3E%3Cpath d='M32 10L52 21V43L32 54L12 43V21L32 10Z' fill='none' stroke='url(%23g)' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M32 32L52 21M32 32L12 21M32 32V54' stroke='url(%23g)' stroke-width='3' stroke-linecap='round' opacity='0.55'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
-      background-color: #020617;
       background-image:
-        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-        radial-gradient(ellipse at top, rgba(14, 165, 233, 0.13), transparent 55%);
-      background-size: 26px 26px, 100% 100%;
+        radial-gradient(rgba(120, 113, 108, 0.14) 1px, transparent 1px),
+        radial-gradient(ellipse at top right, rgba(245, 158, 11, 0.10), transparent 55%),
+        radial-gradient(ellipse at bottom left, rgba(16, 185, 129, 0.08), transparent 55%);
+      background-size: 24px 24px, 100% 100%, 100% 100%;
       background-attachment: fixed;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(rgba(161, 161, 170, 0.10) 1px, transparent 1px),
+        radial-gradient(ellipse at top right, rgba(245, 158, 11, 0.11), transparent 50%),
+        radial-gradient(ellipse at bottom left, rgba(16, 185, 129, 0.09), transparent 50%);
     }
     @keyframes sekmeBelir {
       from { opacity: 0; transform: translateY(10px); }
@@ -23,193 +32,298 @@
     .sekme-aktif {
       animation: sekmeBelir 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    #gauge-arc {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+    }
+    #gauge-needle {
+      transform-origin: 120px 120px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes kargoAkis {
+      0% { left: 4%; opacity: 0.4; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: 92%; opacity: 0.4; }
+    }
+    .rota-kargo-nokta {
+      animation: kargoAkis 2.8s ease-in-out infinite;
+    }
+    .rota-kargo-yavas {
+      animation: kargoAkis 4.8s ease-in-out infinite;
+    }
+    @keyframes botSuzul {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes gozKirp {
+      0%, 46%, 50%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(0.12); }
+    }
+    .bot-suzul {
+      animation: botSuzul 3.2s ease-in-out infinite;
+    }
+    .bot-goz {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: gozKirp 4.2s infinite;
+    }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.4); border-radius: 9999px; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen font-sans antialiased">
+<body class="bg-stone-50 text-stone-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen font-sans antialiased transition-colors duration-200">
   <!-- Tek Satırlık Modern Üst Navigasyon -->
-  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
-    <div class="max-w-[1440px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Sol Logo -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl border-b border-stone-200 dark:border-zinc-800">
+    <div class="max-w-[1440px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- İzometrik Küp Logo -->
       <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 p-[1.5px] shadow-lg shadow-sky-500/20">
-          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center">
-            <svg width="20" height="20" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-emerald-500 p-[2px] shadow-md shadow-amber-500/20">
+          <div class="w-full h-full rounded-[10px] bg-white dark:bg-zinc-950 flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#38bdf8"/>
-                  <stop offset="1" stop-color="#34d399"/>
+                <linearGradient id="logoGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f59e0b"/>
+                  <stop offset="1" stop-color="#10b981"/>
                 </linearGradient>
               </defs>
-              <path d="M32 8L54 20V44L32 56L10 44V20L32 8Z" stroke="url(#logoGrad)" stroke-width="4.5" stroke-linejoin="round"/>
-              <path d="M21 36L29 27L36 34L44 23" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M32 7L54 19.5V44.5L32 57L10 44.5V19.5L32 7Z" stroke="url(#logoGrad)" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M32 32L54 19.5M32 32L10 19.5M32 32V57" stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+              <circle cx="32" cy="32" r="5.5" fill="#f59e0b"/>
             </svg>
           </div>
         </div>
         <div class="whitespace-nowrap">
-          <div class="font-extrabold text-white tracking-tight text-sm leading-none">KargoZeka AI</div>
-          <div class="text-[10px] text-slate-400 mt-1">7 CSV • 18 Özellik</div>
+          <div class="font-extrabold tracking-tight text-sm leading-none">KargoZeka AI</div>
+          <div class="text-[10px] text-stone-500 dark:text-zinc-400 mt-1">7 CSV • 18 Özellik</div>
         </div>
       </div>
 
-      <!-- Orta Tek Satır Sekmeler -->
+      <!-- Tek Satır Sekme Menüsü -->
       <nav class="flex items-center gap-1 flex-nowrap overflow-x-auto py-1">
-        <button onclick="sekmeAc('genel')" id="nav-genel" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition cursor-pointer">
+        <button onclick="sekmeAc('genel')" id="nav-genel" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white shadow-sm transition cursor-pointer">
           1. Genel Bakış
         </button>
-        <button onclick="sekmeAc('tahmin')" id="nav-tahmin" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/90 hover:text-white border border-transparent transition cursor-pointer">
-          2. Canlı Tahmin
+        <button onclick="sekmeAc('tahmin')" id="nav-tahmin" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+          2. Canlı Tahmin & SHAP
         </button>
-        <button onclick="sekmeAc('toplu')" id="nav-toplu" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/90 hover:text-white border border-transparent transition cursor-pointer">
+        <button onclick="sekmeAc('toplu')" id="nav-toplu" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
           3. Toplu CSV
         </button>
-        <button onclick="sekmeAc('modeller')" id="nav-modeller" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/90 hover:text-white border border-transparent transition cursor-pointer">
+        <button onclick="sekmeAc('modeller')" id="nav-modeller" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
           4. Modeller & ROC
         </button>
-        <button onclick="sekmeAc('gecmis')" id="nav-gecmis" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/90 hover:text-white border border-transparent transition cursor-pointer">
+        <button onclick="sekmeAc('gecmis')" id="nav-gecmis" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
           5. Geçmiş
         </button>
-        <button onclick="sekmeAc('akademik')" id="nav-akademik" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/90 hover:text-white border border-transparent transition cursor-pointer">
+        <button onclick="sekmeAc('akademik')" id="nav-akademik" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
           6. Akademik
         </button>
       </nav>
 
-      <!-- Sağ Tek Satır Şampiyon Rozeti -->
-      <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] shrink-0 whitespace-nowrap">
-        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-        <div id="header-model" class="font-bold text-emerald-300">Yükleniyor...</div>
+      <!-- Sağ: Şampiyon Rozeti + Ayarlar Butonu -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] whitespace-nowrap">
+          <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+          <div id="header-model" class="font-bold text-emerald-700 dark:text-emerald-300">Yükleniyor...</div>
+        </div>
+        <button onclick="ayarlariAc()" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-200 transition cursor-pointer whitespace-nowrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          Ayarlar
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Ana İçerik Alanı -->
-  <main class="max-w-[1440px] mx-auto px-4 md:px-6 py-7">
+  <!-- Ayarlar Penceresi (Modal) -->
+  <div id="ayarlar-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="if(event.target === this) ayarlariKapat()">
+    <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-zinc-800 pb-3">
+        <div>
+          <h2 class="text-base font-bold">Sistem Ayarları</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400">Görünüm ve varsayılan analiz tercihleri</p>
+        </div>
+        <button onclick="ayarlariKapat()" type="button" class="w-8 h-8 rounded-lg bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-sm font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase text-stone-500 dark:text-zinc-400">Görünüm Teması</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="temaUygula(true)" id="btn-tema-dark" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer">
+            Karanlık Mod (Varsayılan)
+          </button>
+          <button onclick="temaUygula(false)" id="btn-tema-light" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer">
+            Aydınlık Mod
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs">
+          <div class="font-bold uppercase text-stone-500 dark:text-zinc-400">Varsayılan Alarm Eşiği</div>
+          <div id="ayar-esik-deger" class="font-bold text-amber-600 dark:text-amber-400">%50</div>
+        </div>
+        <input id="ayar-esik-slider" type="range" min="25" max="75" value="50" oninput="varsayilanEsikAyarla(this.value)" class="w-full accent-amber-500 cursor-pointer" />
+        <p class="text-[11px] text-stone-500 dark:text-zinc-400">Canlı Tahmin ve Toplu CSV ekranlarındaki alarm eşiğini birlikte günceller.</p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase text-stone-500 dark:text-zinc-400">SHAP Özellik Gösterimi</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="shapModAyarla(false)" id="btn-shap-6" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+            En Önemli 6 Özellik
+          </button>
+          <button onclick="shapModAyarla(true)" id="btn-shap-18" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+            Tüm 18 Özellik
+          </button>
+        </div>
+      </div>
+
+      <button onclick="ayarlariKapat()" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition cursor-pointer">
+        Kaydet ve Kapat
+      </button>
+    </div>
+  </div>
+
+  <!-- Ana İçerik -->
+  <main class="max-w-[1440px] mx-auto px-4 md:px-6 py-7 pb-24">
     <!-- SEKME 1: GENEL BAKIŞ & EDA -->
     <section id="sekme-genel" class="sekme sekme-aktif space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-white">Genel Bakış & Keşifsel Veri Analizi (EDA)</h1>
-        <p class="text-sm text-slate-400">7 gerçek ilişkisel e-ticaret tablosundan (Olist Brezilya veri seti) çıkarılan kapsamlı lojistik analizleri</p>
+        <h1 class="text-2xl font-bold">Genel Bakış & Keşifsel Veri Analizi (EDA)</h1>
+        <p class="text-sm text-stone-500 dark:text-zinc-400">7 gerçek ilişkisel e-ticaret tablosundan üretilen 18 mühendislik özelliği ve teslimat analizleri</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
-          <div class="text-xs text-slate-400 uppercase">Toplam Gerçek Sipariş</div>
-          <div id="kpi-siparis" class="text-3xl font-extrabold text-white mt-2">-</div>
-          <div class="text-xs text-emerald-400 mt-1">(7 ilişkisel CSV birleştirildi)</div>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-stone-500 dark:text-zinc-400 uppercase">Toplam Gerçek Sipariş</div>
+          <div id="kpi-siparis" class="text-3xl font-extrabold mt-2">-</div>
+          <div class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">(7 ilişkisel CSV birleştirildi)</div>
         </div>
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
-          <div class="text-xs text-slate-400 uppercase">Gecikme Oranı</div>
-          <div id="kpi-gecikme" class="text-3xl font-extrabold text-rose-400 mt-2">-</div>
-          <div class="text-xs text-slate-400 mt-1">(Tahmini tarihten geç gidenler)</div>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-stone-500 dark:text-zinc-400 uppercase">Gerçek Gecikme Oranı</div>
+          <div id="kpi-gecikme" class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-2">-</div>
+          <div class="text-xs text-stone-500 dark:text-zinc-400 mt-1">(Gerçek teslim &gt; Söz verilen tarih)</div>
         </div>
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
-          <div class="text-xs text-slate-400 uppercase">Ortalama Kuş Uçuşu Mesafe</div>
-          <div id="kpi-mesafe" class="text-3xl font-extrabold text-sky-400 mt-2">-</div>
-          <div class="text-xs text-slate-400 mt-1">(Haversine enlem/boylam hesabı)</div>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-stone-500 dark:text-zinc-400 uppercase">Ortalama Kuş Uçuşu Mesafe</div>
+          <div id="kpi-mesafe" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-2">-</div>
+          <div class="text-xs text-stone-500 dark:text-zinc-400 mt-1">(Haversine enlem/boylam hesabı)</div>
         </div>
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
-          <div class="text-xs text-slate-400 uppercase">Ort. Teslimat Süresi</div>
-          <div id="kpi-teslim" class="text-3xl font-extrabold text-amber-400 mt-2">-</div>
-          <div class="text-xs text-slate-400 mt-1">(18 mühendislik özelliği aktif)</div>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-semibold text-stone-500 dark:text-zinc-400 uppercase">Ort. Teslimat Süresi</div>
+          <div id="kpi-teslim" class="text-3xl font-extrabold text-teal-600 dark:text-teal-400 mt-2">-</div>
+          <div class="text-xs text-stone-500 dark:text-zinc-400 mt-1">(18 özellik aktif)</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white">Aylara Göre Gecikme Oranı (%)</h2>
-          <p class="text-xs text-slate-400 mb-4">(Yılın hangi aylarında kargo yoğunluğu ve gecikme arttığını gösterir)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">Aylara Göre Gecikme Oranı (%)</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Mevsimsel kargo yoğunluğu ve gecikme dalgalanması)</p>
           <canvas id="eda-aylik-grafik" height="150"></canvas>
         </div>
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white">En Yoğun 10 Eyalette Gecikme Oranı (%)</h2>
-          <p class="text-xs text-slate-400 mb-4">(Olist veri setindeki en yüksek sipariş hacmine sahip 10 eyalet)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">En Yoğun 10 Bölgede Gecikme Oranı (%)</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Veri setindeki en yüksek sipariş hacmine sahip 10 teslimat bölgesi)</p>
           <canvas id="eda-eyalet-grafik" height="150"></canvas>
         </div>
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white">Mesafe Aralığına Göre Gecikme Oranı (%)</h2>
-          <p class="text-xs text-slate-400 mb-4">(Geolocation tablosundan hesaplanan mesafe arttıkça gecikmenin nasıl yükseldiğini gösterir)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">Mesafe Aralığına Göre Gecikme Oranı (%)</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Haversine mesafesi büyüdükçe teslimat riskinin artışı)</p>
           <canvas id="eda-mesafe-grafik" height="150"></canvas>
         </div>
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white">Ödeme Türüne Göre Gecikme Oranı (%)</h2>
-          <p class="text-xs text-slate-400 mb-4">(Payments tablosundaki ödeme kanalının onay ve teslimat gecikmesine etkisi)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">Ödeme Kanalına Göre Gecikme Oranı (%)</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Ödeme onay hızının toplam teslimat gecikmesine etkisi)</p>
           <canvas id="eda-odeme-grafik" height="150"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- SEKME 2: CANLI TAHMİN & XAI -->
+    <!-- SEKME 2: CANLI TAHMİN & SHAP -->
     <section id="sekme-tahmin" class="sekme hidden space-y-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-white">Canlı Kargo Risk Tahmini & Karar Motoru</h1>
-          <p class="text-sm text-slate-400">14 ana veriyi girin, sistem 4 fiziksel özelliği otomatik türetip 18 özellik üzerinden 5 modeli anlık kıyaslasın</p>
+          <h1 class="text-2xl font-bold">Canlı Kargo Risk Tahmini & SHAP Analizi</h1>
+          <p class="text-sm text-stone-500 dark:text-zinc-400">14 temel bilgiyi girin, 4 lojistik oran otomatik hesaplansın; analizi başlattığınızda 5 model, rota akışı, What-If ve SHAP sonuçları açılsın</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="senaryoYukle('yuksek')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition cursor-pointer">
+          <button onclick="senaryoYukle('yuksek')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition cursor-pointer">
             Yüksek Riskli Örnek
           </button>
-          <button onclick="senaryoYukle('orta')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer">
+          <button onclick="senaryoYukle('orta')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer">
             Orta Riskli Örnek
           </button>
-          <button onclick="senaryoYukle('normal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer">
+          <button onclick="senaryoYukle('normal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer">
             Normal Sipariş Örneği
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <!-- Sol Form -->
-        <div class="xl:col-span-5 bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
+        <div class="xl:col-span-5 bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
           <form id="tahmin-form" class="space-y-5">
-            <div class="bg-slate-950/90 border border-sky-500/30 rounded-xl p-4">
-              <label class="block text-xs font-semibold text-sky-300 uppercase mb-1.5">Ana Tahmin Modeli (Gecikme Cezalı / Standart)</label>
-              <select id="model_adi" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+              <label class="block text-xs font-bold text-amber-800 dark:text-amber-300 uppercase mb-1.5">Tahmin Modeli</label>
+              <select id="model_adi" class="w-full bg-white dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm"></select>
             </div>
 
-            <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Rota & Zamanlama (Orders + Geolocation)</div>
+            <div class="space-y-3.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">Rota & Zamanlama</div>
+
+              <div class="bg-stone-50 dark:bg-zinc-950/70 border border-stone-200 dark:border-zinc-800 rounded-xl p-3">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label class="font-semibold">Alıcı-Satıcı Mesafesi</label>
+                  <div id="lbl-mesafe" class="font-bold text-amber-600 dark:text-amber-400">850 km</div>
+                </div>
+                <input id="mesafe_km" type="range" min="10" max="3500" step="10" value="850" oninput="canliOtomatikOzellikleriHesapla()" class="w-full accent-amber-500 cursor-pointer" />
+              </div>
+
+              <div class="bg-stone-50 dark:bg-zinc-950/70 border border-stone-200 dark:border-zinc-800 rounded-xl p-3">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label class="font-semibold">Söz Verilen Tahmini Teslimat</label>
+                  <div id="lbl-teslim" class="font-bold text-amber-600 dark:text-amber-400">14 gün</div>
+                </div>
+                <input id="tahmini_teslim_gun" type="range" min="3" max="45" step="1" value="14" oninput="canliOtomatikOzellikleriHesapla()" class="w-full accent-amber-500 cursor-pointer" />
+              </div>
+
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Mesafe (km)</label>
-                  <input id="mesafe_km" type="number" min="1" max="5000" step="1" value="850" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Hazırlık Limiti (Gün)</label>
+                  <input id="kargoya_verme_limiti_gun" type="number" min="1" max="30" step="0.5" value="5" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Tahmini Teslim (Gün)</label>
-                  <input id="tahmini_teslim_gun" type="number" min="1" max="90" value="14" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Onay Süresi (Saat)</label>
+                  <input id="onay_suresi_saat" type="number" min="0" max="240" step="0.5" value="8" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Kargo Hazırlık Limiti (Gün)</label>
-                  <input id="kargoya_verme_limiti_gun" type="number" min="1" max="30" step="0.5" value="5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Sipariş Ayı (1-12)</label>
+                  <input id="siparis_ayi" type="number" min="1" max="12" value="11" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Onay Süresi (Saat)</label>
-                  <input id="onay_suresi_saat" type="number" min="0" max="240" step="0.5" value="8" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1">Sipariş Ayı (1-12)</label>
-                  <input id="siparis_ayi" type="number" min="1" max="12" value="11" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1">Gönderim Bölgesi</label>
-                  <select id="farkli_eyalet" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Gönderim Bölgesi</label>
+                  <select id="farkli_eyalet" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm">
                     <option value="1" selected>Şehirler Arası</option>
                     <option value="0">Şehir İçi</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Sipariş Günü</label>
-                  <select id="hafta_sonu" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Sipariş Günü</label>
+                  <select id="hafta_sonu" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm">
                     <option value="0">Hafta İçi</option>
                     <option value="1">Hafta Sonu</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Ödeme Yöntemi</label>
-                  <select id="kredi_karti_mi" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Ödeme Yöntemi</label>
+                  <select id="kredi_karti_mi" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm">
                     <option value="1" selected>Kredi Kartı</option>
                     <option value="0">Banka Fişi / Diğer</option>
                   </select>
@@ -218,112 +332,209 @@
             </div>
 
             <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Paket & Tutar (Items + Products + Payments)</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-2.5">Paket & Tutar (Para Biriminden Bağımsız)</div>
               <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Ürün Sayısı</label>
-                  <input id="urun_sayisi" type="number" min="1" max="50" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Ürün Sayısı</label>
+                  <input id="urun_sayisi" type="number" min="1" max="50" value="1" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Fiyat (BRL)</label>
-                  <input id="toplam_fiyat" type="number" min="1" max="20000" step="0.5" value="220" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Fiyat (Birim)</label>
+                  <input id="toplam_fiyat" type="number" min="1" max="20000" step="1" value="220" oninput="canliOtomatikOzellikleriHesapla()" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Kargo (BRL)</label>
-                  <input id="kargo_ucreti" type="number" min="1" max="2000" step="0.5" value="38" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Kargo (Birim)</label>
+                  <input id="kargo_ucreti" type="number" min="1" max="2000" step="0.5" value="38" oninput="canliOtomatikOzellikleriHesapla()" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Ağırlık (g)</label>
-                  <input id="urun_agirligi_g" type="number" min="50" max="50000" step="50" value="2500" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Ağırlık (g)</label>
+                  <input id="urun_agirligi_g" type="number" min="50" max="50000" step="50" value="2500" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Hacim (cm³)</label>
-                  <input id="urun_hacmi_cm3" type="number" min="100" max="300000" step="100" value="14000" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Hacim (cm³)</label>
+                  <input id="urun_hacmi_cm3" type="number" min="100" max="300000" step="100" value="14000" oninput="canliOtomatikOzellikleriHesapla()" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Taksit</label>
-                  <input id="taksit_sayisi" type="number" min="1" max="24" value="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <label class="block text-xs text-stone-500 dark:text-zinc-400 mb-1">Taksit</label>
+                  <input id="taksit_sayisi" type="number" min="1" max="24" value="3" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" />
                 </div>
               </div>
             </div>
 
-            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
-              <div class="flex justify-between text-xs mb-2">
-                <div class="text-slate-300 font-medium">Alarm Karar Eşiği (Threshold)</div>
-                <div id="esik-etiket" class="text-sky-400 font-bold">%50</div>
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5">
+              <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 uppercase mb-2">Otomatik Hesaplanan 4 Lojistik Oranı (14 + 4 = 18)</div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white/80 dark:bg-zinc-950/70 rounded-lg p-2">
+                  <div class="text-[10px] text-stone-500 dark:text-zinc-400">Günlük Gerekli Hız</div>
+                  <div id="oto-hiz" class="font-bold">60.7 km/gün</div>
+                </div>
+                <div class="bg-white/80 dark:bg-zinc-950/70 rounded-lg p-2">
+                  <div class="text-[10px] text-stone-500 dark:text-zinc-400">Lojistik Desi Ağırlığı</div>
+                  <div id="oto-desi" class="font-bold">4.67 desi</div>
+                </div>
+                <div class="bg-white/80 dark:bg-zinc-950/70 rounded-lg p-2">
+                  <div class="text-[10px] text-stone-500 dark:text-zinc-400">Kargo / Fiyat Oranı</div>
+                  <div id="oto-oran" class="font-bold">%17.3</div>
+                </div>
+                <div class="bg-white/80 dark:bg-zinc-950/70 rounded-lg p-2">
+                  <div class="text-[10px] text-stone-500 dark:text-zinc-400">Km Başına Kargo</div>
+                  <div id="oto-km-kargo" class="font-bold">0.045 birim/km</div>
+                </div>
               </div>
-              <input id="esik_degeri" type="range" min="25" max="75" value="50" oninput="document.getElementById('esik-etiket').textContent = '%' + this.value" class="w-full accent-sky-500 cursor-pointer" />
             </div>
 
-            <button type="submit" class="w-full bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition cursor-pointer shadow-lg shadow-sky-500/15">
-              Yapay Zeka ile Risk Analizi Yap
+            <div class="bg-stone-50 dark:bg-zinc-950/70 border border-stone-200 dark:border-zinc-800 rounded-xl p-3.5">
+              <div class="flex justify-between text-xs mb-1.5">
+                <div class="font-semibold">Alarm Karar Eşiği (Threshold)</div>
+                <div id="esik-etiket" class="text-amber-600 dark:text-amber-400 font-bold">%50</div>
+              </div>
+              <input id="esik_degeri" type="range" min="25" max="75" value="50" oninput="document.getElementById('esik-etiket').textContent = '%' + this.value" class="w-full accent-amber-500 cursor-pointer" />
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-white font-bold py-3 rounded-xl transition cursor-pointer shadow-md shadow-amber-500/20">
+              Yapay Zeka ile Analiz Et
             </button>
           </form>
         </div>
 
-        <!-- Sağ Sonuçlar -->
+        <!-- Sağ Sonuç Alanı (Başlangıçta Kapalı, Analize Basınca Açılır) -->
         <div class="xl:col-span-7 space-y-6">
-          <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-base font-semibold text-white">Risk Skoru & Yapay Zeka Karar Raporu</h2>
-              <div class="flex items-center gap-2">
-                <button id="ses-btn" onclick="raporuSesliOku()" type="button" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 cursor-pointer">
-                  Sesli Dinle
-                </button>
-                <div id="risk-rozet" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">
-                  ANALİZ BEKLENİYOR
-                </div>
-              </div>
+          <div id="sonuc-bekleme" class="bg-white dark:bg-zinc-900/90 border border-dashed border-stone-300 dark:border-zinc-700 rounded-2xl p-12 text-center shadow-sm">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20V10"></path>
+                <path d="M18 20V4"></path>
+                <path d="M6 20v-4"></path>
+              </svg>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-              <div class="md:col-span-5 flex flex-col items-center justify-center relative">
-                <div class="w-48 h-28 relative">
-                  <canvas id="risk-gauge"></canvas>
-                  <div class="absolute inset-x-0 bottom-0 text-center">
-                    <div id="risk-yuzde" class="text-3xl font-black text-sky-400">--%</div>
-                    <div class="text-[10px] text-slate-400 uppercase">Gecikme İhtimali</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="md:col-span-7 bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs">
-                <p id="ai-ozet" class="text-slate-200 font-medium leading-relaxed">
-                  Sipariş bilgilerini girip analiz butonuna bastığınızda yapay zeka burada karar özetini ve operasyon önerisini sunacaktır.
-                </p>
-                <div id="ai-detaylar" class="hidden space-y-2 pt-2 border-t border-slate-800">
-                  <div>
-                    <div class="text-rose-400 font-semibold mb-0.5">Riski Artıran Başlıca Etkenler:</div>
-                    <div id="ai-artiranlar" class="text-slate-300"></div>
-                  </div>
-                  <div>
-                    <div class="text-emerald-400 font-semibold mb-0.5">Riski Azaltan Olumlu Etkenler:</div>
-                    <div id="ai-azaltanlar" class="text-slate-300"></div>
-                  </div>
-                  <div class="bg-sky-500/10 border border-sky-500/25 rounded-lg p-2.5 text-sky-200">
-                    <strong>Önerilen Aksiyon: </strong>
-                    <div id="ai-aksiyon" class="inline"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div id="canli-kiyas-alani" class="hidden mt-5 pt-4 border-t border-slate-800">
-              <div class="text-xs font-semibold text-slate-400 mb-2.5">Aynı Sipariş İçin 5 Farklı Modelin Anlık Tahmini (Gecikme Cezalı vs. Standart)</div>
-              <div id="canli-kiyas-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
-            </div>
+            <h2 class="text-lg font-bold">Analiz Bekleniyor</h2>
+            <p class="text-sm text-stone-500 dark:text-zinc-400 max-w-md mx-auto mt-2">
+              Sol taraftan sipariş bilgilerini düzenleyip <strong>"Yapay Zeka ile Analiz Et"</strong> butonuna bastığınızda canlı rota akışı, risk göstergesi, 5 model kıyaslaması, What-If önerileri ve SHAP analizi burada açılacaktır.
+            </p>
           </div>
 
-          <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-            <div class="flex items-center justify-between mb-1">
-              <h2 class="text-base font-semibold text-white">Açıklanabilir AI (18 Özellik Etki Analizi)</h2>
-              <button id="tum-xai-btn" onclick="tumXaiDegistir()" class="hidden text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer">
-                Tüm 18 Özelliği Göster
-              </button>
+          <div id="sonuc-icerik" class="hidden space-y-6 sekme-aktif">
+            <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-bold">Risk Göstergesi & Yapay Zeka Karar Raporu</h2>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="raporPdfAl()" type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-pointer">
+                    PDF Rapor Al
+                  </button>
+                  <button id="ses-btn" onclick="raporuSesliOku()" type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer">
+                    Sesli Dinle
+                  </button>
+                  <div id="risk-rozet" class="px-3 py-1 rounded-full text-xs font-bold bg-stone-100 dark:bg-zinc-800">
+                    -
+                  </div>
+                </div>
+              </div>
+
+              <!-- Canlı Animasyonlu Rota & Kargo Akış Şeridi -->
+              <div id="rota-karti" class="mb-5 rounded-xl p-4 bg-stone-50 dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-2">
+                  <div class="flex items-center gap-1.5 text-stone-700 dark:text-zinc-200">
+                    <div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                    Satıcı Deposu
+                  </div>
+                  <div id="rota-ozet-etiket" class="px-2.5 py-0.5 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 text-[10px]">
+                    850 km • 14 Gün • Şehirler Arası
+                  </div>
+                  <div class="flex items-center gap-1.5 text-stone-700 dark:text-zinc-200">
+                    Alıcı Kapısı
+                    <div id="rota-hedef-nokta" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+                  </div>
+                </div>
+                <div class="relative h-7 flex items-center">
+                  <div id="rota-cizgi" class="w-full h-1.5 rounded-full bg-gradient-to-r from-amber-500 via-emerald-500 to-emerald-500 opacity-35"></div>
+                  <div id="rota-hareketli" class="rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-emerald-500 text-white shadow-lg flex items-center justify-center">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-stone-500 dark:text-zinc-400 mt-1">
+                  <div id="rota-hiz-bilgi">Gerekli Hız: -</div>
+                  <div id="rota-durum-bilgi" class="font-semibold">Akış Durumu: -</div>
+                  <div id="rota-desi-bilgi">Paket: -</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <!-- Özel İbreli SVG Hız Göstergesi -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                  <svg viewBox="0 0 240 150" class="w-56 h-36">
+                    <defs>
+                      <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#10b981" />
+                        <stop offset="50%" stop-color="#f59e0b" />
+                        <stop offset="100%" stop-color="#ef4444" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M 28 120 A 92 92 0 0 1 212 120" fill="none" stroke="currentColor" class="text-stone-200 dark:text-zinc-800" stroke-width="18" stroke-linecap="round" />
+                    <path id="gauge-arc" d="M 28 120 A 92 92 0 0 1 212 120" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" />
+                    <g id="gauge-needle" style="transform: rotate(-90deg);">
+                      <line x1="120" y1="120" x2="120" y2="44" stroke="currentColor" class="text-stone-800 dark:text-zinc-100" stroke-width="3.5" stroke-linecap="round" />
+                      <circle cx="120" cy="120" r="8" fill="#f59e0b" />
+                      <circle cx="120" cy="120" r="3.5" fill="#ffffff" />
+                    </g>
+                    <text x="20" y="142" font-size="10" fill="currentColor" class="text-stone-400">0%</text>
+                    <text x="110" y="18" font-size="10" fill="currentColor" class="text-stone-400">50%</text>
+                    <text x="200" y="142" font-size="10" fill="currentColor" class="text-stone-400">100%</text>
+                  </svg>
+                  <div class="text-center -mt-3">
+                    <div id="risk-yuzde" class="text-3xl font-black text-amber-600 dark:text-amber-400">--%</div>
+                    <div class="text-[10px] font-semibold text-stone-500 dark:text-zinc-400 uppercase tracking-wider">Gecikme Olasılığı</div>
+                  </div>
+                </div>
+
+                <!-- Karar Raporu -->
+                <div class="md:col-span-7 bg-stone-50 dark:bg-zinc-950/80 border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-2.5 text-xs">
+                  <p id="ai-ozet" class="font-semibold leading-relaxed"></p>
+                  <div class="space-y-2 pt-2 border-t border-stone-200 dark:border-zinc-800">
+                    <div>
+                      <div class="text-rose-600 dark:text-rose-400 font-bold mb-0.5">Riski Artıran Etkenler:</div>
+                      <div id="ai-artiranlar" class="text-stone-600 dark:text-zinc-300"></div>
+                    </div>
+                    <div>
+                      <div class="text-emerald-600 dark:text-emerald-400 font-bold mb-0.5">Riski Azaltan Etkenler:</div>
+                      <div id="ai-azaltanlar" class="text-stone-600 dark:text-zinc-300"></div>
+                    </div>
+                    <div class="bg-amber-500/10 border border-amber-500/25 rounded-lg p-2.5 text-amber-900 dark:text-amber-200">
+                      <strong>Operasyon Önerisi: </strong>
+                      <div id="ai-aksiyon" class="inline"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5 Modelin Anlık Kıyaslaması -->
+              <div class="mt-5 pt-4 border-t border-stone-200 dark:border-zinc-800">
+                <div class="text-xs font-bold text-stone-500 dark:text-zinc-400 mb-2.5">Aynı Sipariş İçin 5 Modelin Karşılaştırması</div>
+                <div id="canli-kiyas-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+              </div>
             </div>
-            <p class="text-xs text-slate-400 mb-4">(Kırmızı: riski artırır, yeşil: azaltır; girilen değer veri ortalamasıyla aynıysa etki 0 puan görünür)</p>
-            <div id="xai-liste" class="space-y-2.5 text-sm text-slate-400">
-              Henüz analiz yapılmadı.
+
+            <!-- Riski Düşürme Reçetesi (What-If) + Tek Tıkla Simüle Et -->
+            <div id="what-if-kart" class="hidden bg-white dark:bg-zinc-900/90 border border-emerald-500/35 rounded-2xl p-6 shadow-sm">
+              <h2 class="text-base font-bold text-emerald-700 dark:text-emerald-400">Riski Nasıl Düşürürüm? (Canlı What-If Reçetesi)</h2>
+              <p class="text-xs text-stone-500 dark:text-zinc-400 mb-3.5">(Model alternatif operasyon hamlelerini anlık simüle eder; "Simüle Et" butonuyla etkiyi ibrede canlı görebilirsiniz)</p>
+              <div id="what-if-liste" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <!-- SHAP Özellik Etkisi -->
+            <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <div>
+                  <h2 class="text-base font-bold">Açıklanabilir AI — SHAP Özellik Etkisi</h2>
+                  <div id="xai-yontem-etiket" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400"></div>
+                </div>
+                <button id="tum-xai-btn" onclick="tumXaiDegistir()" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-bold cursor-pointer">
+                  Tüm 18 Özelliği Göster
+                </button>
+              </div>
+              <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Kırmızı: gecikme riskini artırır, yeşil: azaltır)</p>
+              <div id="xai-liste" class="space-y-2.5 text-sm"></div>
             </div>
           </div>
         </div>
@@ -334,39 +545,39 @@
     <section id="sekme-toplu" class="sekme hidden space-y-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-white">Toplu Sipariş CSV Analizi</h1>
-          <p class="text-sm text-slate-400">20 siparişlik hazır veri setiyle test edin; aşağıdaki eşik değeri ve model değiştikçe sonuçlar canlı güncellenir</p>
+          <h1 class="text-2xl font-bold">Toplu Sipariş CSV Analizi</h1>
+          <p class="text-sm text-stone-500 dark:text-zinc-400">20 siparişlik hazır veri setiyle test edin; karar eşiği ve model değiştikçe sonuçlar canlı güncellenir</p>
         </div>
-        <a href="/api/ornek-csv" download="ornek_siparisler.csv" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 inline-block">
+        <a href="/api/ornek-csv" download="ornek_siparisler.csv" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-200 hover:bg-stone-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 inline-block">
           Örnek CSV İndir (20 Sipariş)
         </a>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="lg:col-span-5 bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-sky-300 uppercase mb-1.5">Toplu Analiz Modeli</label>
-            <select id="toplu_model_adi" onchange="topluAyarDegisti()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+            <label class="block text-xs font-bold text-amber-700 dark:text-amber-400 uppercase mb-1.5">Toplu Analiz Modeli</label>
+            <select id="toplu_model_adi" onchange="topluAyarDegisti()" class="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm"></select>
           </div>
-          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+          <div class="bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
             <div class="flex justify-between text-xs mb-2">
-              <div class="text-slate-300 font-medium">Canlı Karar Eşiği (Threshold)</div>
-              <div id="toplu-esik-etiket" class="text-sky-400 font-bold">%50</div>
+              <div class="font-semibold">Canlı Karar Eşiği (Threshold)</div>
+              <div id="toplu-esik-etiket" class="text-amber-600 dark:text-amber-400 font-bold">%50</div>
             </div>
-            <input id="toplu_esik_degeri" type="range" min="20" max="80" value="50" oninput="topluEsikKaydirildi(this.value)" class="w-full accent-sky-500 cursor-pointer" />
-            <div class="text-[11px] text-slate-500 mt-1">(Kaydırıcıyı oynattıkça Yüksek / Orta / Zamanında sayıları anında değişir)</div>
+            <input id="toplu_esik_degeri" type="range" min="20" max="80" value="50" oninput="topluEsikKaydirildi(this.value)" class="w-full accent-amber-500 cursor-pointer" />
+            <div class="text-[11px] text-stone-500 dark:text-zinc-400 mt-1">(Kaydırıcıyı oynattıkça Yüksek / Orta / Zamanında sayıları anında değişir)</div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-slate-900/85 backdrop-blur-sm border-2 border-dashed border-slate-700 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+        <div class="lg:col-span-7 bg-white dark:bg-zinc-900/90 border-2 border-dashed border-stone-300 dark:border-zinc-700 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-sm">
           <input id="csv-dosya" type="file" accept=".csv" class="hidden" onchange="topluCsvAnalizEt()" />
-          <p class="text-slate-200 font-medium mb-1">Kendi CSV dosyanızı yükleyin veya hazır 20 siparişle anında deneyin</p>
-          <p class="text-xs text-slate-500 mb-5">(Hazır dosya proje içinde data/ornek_siparisler.csv olarak kaydedilmiştir)</p>
+          <p class="font-semibold mb-1">Kendi CSV dosyanızı yükleyin veya hazır 20 siparişle anında deneyin</p>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-5">(Hazır dosya proje içinde data/ornek_siparisler.csv olarak kaydedilmiştir)</p>
           <div class="flex flex-wrap items-center justify-center gap-3">
-            <button onclick="hazirOrnekCsvTestEt()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+            <button onclick="hazirOrnekCsvTestEt()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition cursor-pointer">
               Hazır 20 Siparişle Hemen Test Et
             </button>
-            <button onclick="document.getElementById('csv-dosya').click()" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+            <button onclick="document.getElementById('csv-dosya').click()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition cursor-pointer">
               Bilgisayardan CSV Seç
             </button>
           </div>
@@ -376,177 +587,173 @@
       <div id="toplu-sonuc-alani" class="hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-              <div class="text-xs text-slate-400">Toplam Sipariş</div>
-              <div id="t-toplam" class="text-3xl font-bold text-white mt-1">0</div>
-              <div class="text-[11px] text-slate-500 mt-1">(Analiz edilen)</div>
+            <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
+              <div class="text-xs text-stone-500 dark:text-zinc-400">Toplam Sipariş</div>
+              <div id="t-toplam" class="text-3xl font-bold mt-1">0</div>
             </div>
-            <div class="bg-slate-900/90 border border-rose-500/30 rounded-xl p-4">
-              <div class="text-xs text-rose-300">Yüksek Riskli</div>
-              <div id="t-yuksek" class="text-3xl font-bold text-rose-400 mt-1">0</div>
-              <div class="text-[11px] text-slate-500 mt-1">(Eşik üstü)</div>
+            <div class="bg-white dark:bg-zinc-900 border border-rose-500/30 rounded-xl p-4 shadow-sm">
+              <div class="text-xs text-rose-600 dark:text-rose-400">Yüksek Riskli</div>
+              <div id="t-yuksek" class="text-3xl font-bold text-rose-600 dark:text-rose-400 mt-1">0</div>
             </div>
-            <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-4">
-              <div class="text-xs text-amber-300">Orta Riskli</div>
-              <div id="t-orta" class="text-3xl font-bold text-amber-400 mt-1">0</div>
-              <div class="text-[11px] text-slate-500 mt-1">(Takip gerekli)</div>
+            <div class="bg-white dark:bg-zinc-900 border border-amber-500/30 rounded-xl p-4 shadow-sm">
+              <div class="text-xs text-amber-600 dark:text-amber-400">Orta Riskli</div>
+              <div id="t-orta" class="text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</div>
             </div>
-            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-4">
-              <div class="text-xs text-emerald-300">Zamanında</div>
-              <div id="t-guvenli" class="text-3xl font-bold text-emerald-400 mt-1">0</div>
-              <div class="text-[11px] text-slate-500 mt-1">(Güvenli bölge)</div>
+            <div class="bg-white dark:bg-zinc-900 border border-emerald-500/30 rounded-xl p-4 shadow-sm">
+              <div class="text-xs text-emerald-600 dark:text-emerald-400">Zamanında</div>
+              <div id="t-guvenli" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
             </div>
           </div>
-          <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-center gap-4">
-            <div class="w-32 h-32">
+          <div class="lg:col-span-4 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl p-4 flex items-center justify-center gap-4 shadow-sm">
+            <div class="w-28 h-28">
               <canvas id="toplu-donut-grafik"></canvas>
             </div>
-            <div class="text-xs space-y-1.5">
-              <div class="font-semibold text-white">Risk Dağılımı</div>
-              <div class="text-slate-400">Ort. Gecikme Riski:</div>
-              <div id="t-ort-olas" class="text-xl font-black text-sky-400">--%</div>
+            <div class="text-xs space-y-1">
+              <div class="font-bold">Risk Dağılımı</div>
+              <div class="text-stone-500 dark:text-zinc-400">Ort. Gecikme Riski:</div>
+              <div id="t-ort-olas" class="text-xl font-black text-amber-600 dark:text-amber-400">--%</div>
             </div>
           </div>
         </div>
 
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 overflow-x-auto">
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 overflow-x-auto shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h2 class="text-base font-semibold text-white">Analiz Sonuç Tablosu</h2>
-              <p id="toplu-satir-bilgi" class="text-xs text-slate-400">(Tüm 18 özellik arka planda işlenir; tüm sütunlar indirilen CSV dosyasına yazılır)</p>
+              <h2 class="text-base font-bold">Analiz Sonuç Tablosu</h2>
+              <p id="toplu-satir-bilgi" class="text-xs text-stone-500 dark:text-zinc-400">(Tüm 18 özellik arka planda işlenir)</p>
             </div>
-            <button onclick="topluSonucIndir()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+            <button onclick="topluSonucIndir()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">
               Sonuçları CSV Olarak İndir
             </button>
           </div>
           <table class="w-full text-xs text-left">
-            <thead class="text-slate-400 uppercase border-b border-slate-800">
+            <thead class="text-stone-500 dark:text-zinc-400 uppercase border-b border-stone-200 dark:border-zinc-800">
               <tr>
                 <th class="py-2 pr-3">Sipariş</th>
                 <th class="py-2 px-2">Mesafe (km)</th>
                 <th class="py-2 px-2">Ağırlık (g)</th>
                 <th class="py-2 px-2">Bölge</th>
-                <th class="py-2 px-2">Fiyat (BRL)</th>
+                <th class="py-2 px-2">Fiyat (Birim)</th>
                 <th class="py-2 px-2">Tahmini Gün</th>
-                <th class="py-2 px-2">Gecikme Olasılığı</th>
+                <th class="py-2 px-2">Gecikme Riski</th>
                 <th class="py-2 pl-2">Karar</th>
               </tr>
             </thead>
-            <tbody id="toplu-tablo" class="divide-y divide-slate-800/70"></tbody>
+            <tbody id="toplu-tablo" class="divide-y divide-stone-200/70 dark:divide-zinc-800/70"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- SEKME 4: MODELLER, ROC, EŞİK OPTİMİZASYONU & 2x2 MATRİS -->
+    <!-- SEKME 4: MODELLER, 5-FOLD CV, ROC & 2x2 MATRİS -->
     <section id="sekme-modeller" class="sekme hidden space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-white">Model Karşılaştırma, 5-Fold CV, ROC Eğrisi & 2x2 Hata Matrisi</h1>
-        <p class="text-sm text-slate-400">18 özellik üzerinden 5-Katlı Çapraz Doğrulama ile doğrulanan modellerin 19.294 gerçek test siparişi performansı</p>
+        <h1 class="text-2xl font-bold">Model Karşılaştırma, 5-Fold CV, ROC Eğrisi & 2x2 Hata Matrisi</h1>
+        <p class="text-sm text-stone-500 dark:text-zinc-400">18 özellik üzerinden 5-Katlı Çapraz Doğrulama ile test edilen 5 modelin 19.294 gerçek test siparişi sonuçları</p>
       </div>
 
-      <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 overflow-x-auto">
+      <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 overflow-x-auto shadow-sm">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-400 border-b border-slate-800">
+          <thead class="text-xs text-stone-500 dark:text-zinc-400 border-b border-stone-200 dark:border-zinc-800">
             <tr>
               <th class="py-2.5 pr-3">
-                <div class="uppercase text-slate-200">Algoritma</div>
-                <div class="text-[10px] font-normal text-slate-500">(Eğitilen model adı)</div>
+                <div class="uppercase font-bold text-stone-800 dark:text-zinc-200">Algoritma</div>
+                <div class="text-[10px] font-normal">(Eğitilen model adı)</div>
               </th>
               <th class="py-2.5 px-2">
-                <div class="uppercase text-slate-200">Accuracy</div>
-                <div class="text-[10px] font-normal text-slate-500">(Genel doğruluk)</div>
+                <div class="uppercase font-bold">Accuracy</div>
+                <div class="text-[10px] font-normal">(Genel doğruluk)</div>
               </th>
               <th class="py-2.5 px-2">
-                <div class="uppercase text-slate-200">Precision</div>
-                <div class="text-[10px] font-normal text-slate-500">(Gecikme kesinliği)</div>
+                <div class="uppercase font-bold">Precision</div>
+                <div class="text-[10px] font-normal">(Gecikme kesinliği)</div>
               </th>
               <th class="py-2.5 px-2">
-                <div class="uppercase text-sky-300">Recall</div>
-                <div class="text-[10px] font-normal text-slate-500">(Gecikmeyi yakalama)</div>
+                <div class="uppercase font-bold text-amber-600 dark:text-amber-400">Recall</div>
+                <div class="text-[10px] font-normal">(Gecikme yakalama)</div>
               </th>
               <th class="py-2.5 px-2">
-                <div class="uppercase text-slate-200">F1-Score</div>
-                <div class="text-[10px] font-normal text-slate-500">(Denge puanı)</div>
+                <div class="uppercase font-bold">F1-Score</div>
+                <div class="text-[10px] font-normal">(Denge puanı)</div>
               </th>
               <th class="py-2.5 px-2">
-                <div class="uppercase text-emerald-300">Test ROC-AUC</div>
-                <div class="text-[10px] font-normal text-slate-500">(Ayırt etme gücü)</div>
+                <div class="uppercase font-bold text-emerald-600 dark:text-emerald-400">Test ROC-AUC</div>
+                <div class="text-[10px] font-normal">(Ayırt etme gücü)</div>
               </th>
               <th class="py-2.5 pl-2">
-                <div class="uppercase text-violet-300">5-Fold CV AUC</div>
-                <div class="text-[10px] font-normal text-slate-500">(Çapraz doğrulama)</div>
+                <div class="uppercase font-bold text-violet-600 dark:text-violet-400">5-Fold CV AUC</div>
+                <div class="text-[10px] font-normal">(Çapraz doğrulama)</div>
               </th>
             </tr>
           </thead>
-          <tbody id="model-tablo" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="model-tablo" class="divide-y divide-stone-200/70 dark:divide-zinc-800/70"></tbody>
         </table>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 flex flex-col">
-          <h2 class="text-base font-semibold text-white">ROC Eğrisi ve AUC Puanları</h2>
-          <p class="text-xs text-slate-400 mb-4">(Eğri sol üst köşeye ne kadar yakınsa model geciken kargoları o kadar iyi ayırır)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 flex flex-col shadow-sm">
+          <h2 class="text-base font-bold">ROC Eğrisi ve AUC Puanları</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Eğri sol üst köşeye ne kadar yakınsa model geciken kargoları o kadar iyi ayırır)</p>
           <div class="flex-1 flex items-center">
             <canvas id="roc-grafik" height="210"></canvas>
           </div>
         </div>
 
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 flex flex-col">
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 flex flex-col shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-base font-semibold text-white">2x2 Hata Matrisi</h2>
-              <p class="text-xs text-slate-400">(19.294 test siparişi: satırlar gerçek durum, sütunlar tahmin)</p>
+              <h2 class="text-base font-bold">2x2 Hata Matrisi</h2>
+              <p class="text-xs text-stone-500 dark:text-zinc-400">(19.294 test siparişi: satırlar gerçek durum, sütunlar tahmin)</p>
             </div>
-            <select id="cm-model-sec" onchange="hataMatrisiGuncelle(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-sky-300 font-medium"></select>
+            <select id="cm-model-sec" onchange="hataMatrisiGuncelle(this.value)" class="bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold"></select>
           </div>
 
           <div class="w-full grid grid-cols-[92px_1fr_1fr] gap-3 items-center text-center my-auto py-4">
             <div></div>
-            <div class="text-[11px] font-semibold text-slate-300 uppercase">Tahmin: Zamanında</div>
-            <div class="text-[11px] font-semibold text-slate-300 uppercase">Tahmin: Gecikti</div>
+            <div class="text-[11px] font-bold text-stone-500 dark:text-zinc-400 uppercase">Tahmin: Zamanında</div>
+            <div class="text-[11px] font-bold text-stone-500 dark:text-zinc-400 uppercase">Tahmin: Gecikti</div>
 
-            <div class="text-[11px] font-semibold text-slate-300 uppercase text-right pr-2">Gerçek: Zamanında</div>
+            <div class="text-[11px] font-bold text-stone-500 dark:text-zinc-400 uppercase text-right pr-2">Gerçek: Zamanında</div>
             <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-5">
-              <div class="text-xs font-semibold text-emerald-300">Doğru Negatif (TN)</div>
-              <div id="cm-tn" class="text-3xl font-black text-white my-1.5">-</div>
-              <div id="cm-tn-yuzde" class="text-xs font-semibold text-emerald-400">-</div>
-              <div class="text-[10px] text-slate-400 mt-1">(Zamanında dedi, doğru)</div>
+              <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">Doğru Negatif (TN)</div>
+              <div id="cm-tn" class="text-3xl font-black my-1.5">-</div>
+              <div id="cm-tn-yuzde" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">-</div>
+              <div class="text-[10px] text-stone-500 dark:text-zinc-400 mt-1">(Zamanında dedi, doğru)</div>
             </div>
             <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-5">
-              <div class="text-xs font-semibold text-amber-300">Yanlış Alarm (FP)</div>
-              <div id="cm-fp" class="text-3xl font-black text-white my-1.5">-</div>
-              <div id="cm-fp-yuzde" class="text-xs font-semibold text-amber-400">-</div>
-              <div class="text-[10px] text-slate-400 mt-1">(Gecikir dedi, zamanında)</div>
+              <div class="text-xs font-bold text-amber-700 dark:text-amber-300">Yanlış Alarm (FP)</div>
+              <div id="cm-fp" class="text-3xl font-black my-1.5">-</div>
+              <div id="cm-fp-yuzde" class="text-xs font-bold text-amber-600 dark:text-amber-400">-</div>
+              <div class="text-[10px] text-stone-500 dark:text-zinc-400 mt-1">(Gecikir dedi, zamanında)</div>
             </div>
 
-            <div class="text-[11px] font-semibold text-slate-300 uppercase text-right pr-2">Gerçek: Gecikti</div>
+            <div class="text-[11px] font-bold text-stone-500 dark:text-zinc-400 uppercase text-right pr-2">Gerçek: Gecikti</div>
             <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-5">
-              <div class="text-xs font-semibold text-rose-300">Kaçırılan (FN)</div>
-              <div id="cm-fn" class="text-3xl font-black text-white my-1.5">-</div>
-              <div id="cm-fn-yuzde" class="text-xs font-semibold text-rose-400">-</div>
-              <div class="text-[10px] text-slate-400 mt-1">(Zamanında dedi, gecikti)</div>
+              <div class="text-xs font-bold text-rose-700 dark:text-rose-300">Kaçırılan (FN)</div>
+              <div id="cm-fn" class="text-3xl font-black my-1.5">-</div>
+              <div id="cm-fn-yuzde" class="text-xs font-bold text-rose-600 dark:text-rose-400">-</div>
+              <div class="text-[10px] text-stone-500 dark:text-zinc-400 mt-1">(Zamanında dedi, gecikti)</div>
             </div>
-            <div class="bg-sky-500/10 border border-sky-500/40 rounded-xl p-5">
-              <div class="text-xs font-semibold text-sky-300">Yakalanan (TP)</div>
-              <div id="cm-tp" class="text-3xl font-black text-white my-1.5">-</div>
-              <div id="cm-tp-yuzde" class="text-xs font-semibold text-sky-400">-</div>
-              <div class="text-[10px] text-slate-400 mt-1">(Gecikmeyi doğru yakaladı)</div>
+            <div class="bg-teal-500/10 border border-teal-500/40 rounded-xl p-5">
+              <div class="text-xs font-bold text-teal-700 dark:text-teal-300">Yakalanan (TP)</div>
+              <div id="cm-tp" class="text-3xl font-black my-1.5">-</div>
+              <div id="cm-tp-yuzde" class="text-xs font-bold text-teal-600 dark:text-teal-400">-</div>
+              <div class="text-[10px] text-stone-500 dark:text-zinc-400 mt-1">(Gecikmeyi doğru yakaladı)</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white">Karar Eşiği (Threshold) Optimizasyon Eğrisi</h2>
-          <p class="text-xs text-slate-400 mb-4">(Alarm eşiği değiştiğinde Recall, Precision ve F1 dengesinin nasıl kaydığını gösterir)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">Karar Eşiği (Threshold) Optimizasyon Eğrisi</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Alarm eşiği değiştiğinde Recall, Precision ve F1 dengesinin nasıl kaydığını gösterir)</p>
           <canvas id="esik-grafik" height="210"></canvas>
         </div>
 
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-base font-semibold text-white">En Önemli 10 Özellik (XGBoost Gecikme Cezalı)</h2>
-          <p class="text-xs text-slate-400 mb-4">(Modelin kargo gecikmesini tahmin ederken en yüksek ağırlık verdiği veri sütunları)</p>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">En Önemli 10 Özellik (XGBoost Gecikme Cezalı)</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Modelin kargo gecikmesini tahmin ederken en yüksek ağırlık verdiği veri sütunları)</p>
           <canvas id="onem-grafik" height="210"></canvas>
         </div>
       </div>
@@ -556,17 +763,17 @@
     <section id="sekme-gecmis" class="sekme hidden space-y-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-white">Oturum Tahmin Geçmişi</h1>
-          <p class="text-sm text-slate-400">Canlı Tahmin sekmesinde yaptığınız analizlerin anlık kaydı</p>
+          <h1 class="text-2xl font-bold">Oturum Tahmin Geçmişi</h1>
+          <p class="text-sm text-stone-500 dark:text-zinc-400">Canlı Tahmin sekmesinde yaptığınız analizlerin anlık kaydı</p>
         </div>
-        <button onclick="gecmisiTemizle()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+        <button onclick="gecmisiTemizle()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-rose-500/20 dark:bg-zinc-800 dark:hover:bg-rose-500/20 text-xs font-bold transition cursor-pointer">
           Geçmişi Temizle
         </button>
       </div>
 
-      <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 overflow-x-auto">
+      <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 overflow-x-auto shadow-sm">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+          <thead class="text-xs uppercase text-stone-500 dark:text-zinc-400 border-b border-stone-200 dark:border-zinc-800">
             <tr>
               <th class="py-2 pr-3">Saat</th>
               <th class="py-2 px-2">Model</th>
@@ -577,8 +784,8 @@
               <th class="py-2 pl-2">Karar</th>
             </tr>
           </thead>
-          <tbody id="gecmis-tablo" class="divide-y divide-slate-800/70">
-            <tr><td colspan="7" class="py-6 text-center text-slate-500">Henüz canlı tahmin yapılmadı.</td></tr>
+          <tbody id="gecmis-tablo" class="divide-y divide-stone-200/70 dark:divide-zinc-800/70">
+            <tr><td colspan="7" class="py-6 text-center text-stone-400">Henüz canlı tahmin yapılmadı.</td></tr>
           </tbody>
         </table>
       </div>
@@ -587,15 +794,15 @@
     <!-- SEKME 6: AKADEMİK METODOLOJİ & 7 TABLO VERİ MİMARİSİ -->
     <section id="sekme-akademik" class="sekme hidden space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-white">Akademik Metodoloji & 7 Tablolu İlişkisel Veri Mimarisi</h1>
-        <p class="text-sm text-slate-400">Projede 7 gerçek CSV dosyasının neden zorunlu olduğu, 5-Fold CV doğrulaması ve makine öğrenmesi mühendislik kararları</p>
+        <h1 class="text-2xl font-bold">Akademik Metodoloji & 7 Tablolu İlişkisel Veri Mimarisi</h1>
+        <p class="text-sm text-stone-500 dark:text-zinc-400">7 gerçek CSV dosyasının birleştirilme mantığı, gecikme etiketinin kaynağı, 5-Fold CV ve SHAP açıklamaları</p>
       </div>
 
-      <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 overflow-x-auto">
-        <h2 class="text-base font-semibold text-white mb-1">1. Birleştirilen 7 Gerçek Olist Tablosu ve Zorunluluk Gerekçeleri</h2>
-        <p class="text-xs text-slate-400 mb-4">(Her tablo tek başına eksik bilgi taşır; 18 mühendislik özelliği ancak 7 tablo ortak anahtarlarla birleşince ortaya çıkar)</p>
+      <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 overflow-x-auto shadow-sm">
+        <h2 class="text-base font-bold mb-1">1. Birleştirilen 7 Gerçek Olist Tablosu ve Zorunluluk Gerekçeleri</h2>
+        <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Her tablo tek başına eksik bilgi taşır; 18 özellik 7 tablo ortak anahtarlarla birleşince ortaya çıkar)</p>
         <table class="w-full text-xs text-left">
-          <thead class="uppercase text-slate-400 border-b border-slate-800">
+          <thead class="uppercase text-stone-500 dark:text-zinc-400 border-b border-stone-200 dark:border-zinc-800">
             <tr>
               <th class="py-2.5 pr-3">CSV Dosyası</th>
               <th class="py-2.5 px-3">Ham Satır</th>
@@ -604,83 +811,150 @@
               <th class="py-2.5 pl-3">Neden Zorunlu?</th>
             </tr>
           </thead>
-          <tbody id="tablo-mimari-govde" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="tablo-mimari-govde" class="divide-y divide-stone-200/70 dark:divide-zinc-800/70"></tbody>
         </table>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 space-y-3">
-          <h2 class="text-base font-semibold text-sky-300">2. Matematiksel Özellik Mühendisliği (Feature Engineering)</h2>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs space-y-2 text-slate-300">
-            <div class="font-bold text-white">Haversine Küresel Mesafe Formülü:</div>
-            <div class="font-mono text-sky-300">d = 2 · R · arcsin( √(sin²(Δφ/2) + cos(φ₁)·cos(φ₂)·sin²(Δλ/2)) )</div>
-            <p class="text-slate-400">Dünyanın eğriliğini hesaba katarak satıcı ile alıcı posta kodları arasındaki gerçek kuş uçuşu mesafeyi (R = 6371 km) hesaplar.</p>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs space-y-1.5 text-slate-300">
-            <div class="font-bold text-white">Çoklu Tablo Türetilmiş Lojistik Metrikleri:</div>
-            <div>• <strong>Günlük Gerekli Hız (km/gün):</strong> Mesafe / Tahmini Teslim Günü (4 tablo birleşimi)</div>
-            <div>• <strong>Lojistik Desi Ağırlığı:</strong> (En × Boy × Yükseklik) / 3000</div>
-            <div>• <strong>Km Başına Kargo Maliyeti:</strong> Kargo Ücreti / Mesafe (km)</div>
-            <div>• <strong>Satıcı Hazırlık Limiti:</strong> Kargoya Verme Son Tarihi − Sipariş Tarihi</div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 space-y-3">
-          <h2 class="text-base font-semibold text-rose-300">3. Dengesiz Veri & 5-Katlı Çapraz Doğrulama (Stratified K-Fold)</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Gerçek kayıtlarda gecikme oranı <strong>%8.11</strong> olduğu için standart modeller çoğunluk sınıfını ezberleyip gecikmelerin %97'sini kaçırır. Bunu önlemek için maliyet duyarlı ağırlık (<code>scale_pos_weight ≈ 11.33</code>) kullanılmıştır.
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 space-y-3 shadow-sm">
+          <h2 class="text-base font-bold text-amber-600 dark:text-amber-400">2. Gecikme Etiketi Nasıl Üretildi?</h2>
+          <p class="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">
+            <code>olist_orders_dataset.csv</code> tablosunda şirketin müşteriye söz verdiği tarih (<code>order_estimated_delivery_date</code>) ile kargonun kapıya gerçekten ulaştığı tarih (<code>order_delivered_customer_date</code>) birlikte bulunur.
           </p>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs space-y-1.5 text-slate-300">
-            <div class="font-bold text-violet-300">5-Katlı Tabakalı Çapraz Doğrulama (Stratified 5-Fold CV):</div>
-            <p class="text-slate-400">Eğitim verisi %8.11 gecikme oranını her parçada koruyarak 5 katmana bölünür. Her model 5 kez farklı parçalarla test edilip ortalama ve standart sapma (±) hesaplanır; böylece sonucun tesadüf olmadığı kanıtlanır.</p>
+          <div class="bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-xl p-4 text-xs font-mono text-emerald-600 dark:text-emerald-400">
+            gecikti = 1 (eğer gerçek_teslim_tarihi &gt; söz_verilen_tarih), aksi halde 0
+          </div>
+          <p class="text-xs text-stone-500 dark:text-zinc-400">
+            Fiyat ve kargo tutarları oranlara dönüştürüldüğü (Kargo/Fiyat Oranı, Km Başına Kargo) için model para biriminden bağımsız çalışır.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 space-y-3 shadow-sm">
+          <h2 class="text-base font-bold text-rose-600 dark:text-rose-400">3. Neden Şampiyon XGBoost'ta Gecikme Cezası Var?</h2>
+          <p class="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">
+            Gerçek kayıtlarda gecikme oranı <strong>%8.11</strong> olduğu için standart modeller çoğunluk sınıfını (zamanında) ezberleyip gecikmelerin neredeyse tamamını kaçırır.
+          </p>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 leading-relaxed">
+            Şampiyon <strong>XGBoost (Gecikme Cezalı)</strong> modeline dengesiz sınıf ağırlığı (<code>scale_pos_weight ≈ 11.33</code>) verilerek geciken kargoları yakalama oranı (Recall) <strong>%2.9'dan %64.0'a</strong> çıkarılmış; ayrıca <strong>5-Katlı Çapraz Doğrulama</strong> ve <strong>TreeSHAP</strong> ile sonuçlar doğrulanmıştır.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 space-y-3 shadow-sm">
+          <h2 class="text-base font-bold text-teal-600 dark:text-teal-400">4. Matematiksel Özellik Mühendisliği</h2>
+          <div class="bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-xl p-4 text-xs space-y-1.5">
+            <div><strong>Haversine Mesafe (km):</strong> Satıcı ve alıcı posta kodu enlem-boylamından gerçek kuş uçuşu mesafe.</div>
+            <div><strong>Günlük Gerekli Hız:</strong> Mesafe (km) / Tahmini Teslim Günü.</div>
+            <div><strong>Lojistik Desi Ağırlığı:</strong> (En × Boy × Yükseklik) / 3000.</div>
+            <div><strong>Km Başına Kargo:</strong> Kargo Ücreti / Mesafe (km).</div>
           </div>
         </div>
 
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 space-y-3">
-          <h2 class="text-base font-semibold text-amber-300">4. Veri Sızıntısı (Data Leakage) Önleme Politikası</h2>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs space-y-2 text-slate-300">
-            <div>• <strong>olist_order_reviews_dataset.csv:</strong> Müşteri yorum ve puanları kargo teslim edildikten sonra oluşur. Sipariş anında bilinemeyeceği için modele eklenmesi veri sızıntısı (hile) oluşturur.</div>
-            <div>• <strong>product_category_name_translation.csv:</strong> Yalnızca Portekizce-İngilizce sözlük tablosudur.</div>
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 space-y-3 shadow-sm">
+          <h2 class="text-base font-bold text-emerald-600 dark:text-emerald-400">5. Veri Sızıntısı (Data Leakage) Önleme</h2>
+          <div class="bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 rounded-xl p-4 text-xs space-y-2 text-stone-600 dark:text-zinc-300">
+            <div>• <strong>olist_order_reviews_dataset.csv:</strong> Yorum ve puanlar teslimat sonrası oluştuğu için modele dahil edilmemiştir.</div>
             <div>• <strong>order_delivered_carrier_date:</strong> Kargoya verildikten sonraki tarih olduğu için sipariş anı tahmininde kullanılmamıştır.</div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 space-y-3">
-          <h2 class="text-base font-semibold text-emerald-300">5. Makine Öğrenmesi Değerlendirme Metrikleri Sözlüğü</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="font-bold text-white">Recall (Duyarlılık)</div>
-              <div class="text-slate-400 mt-0.5">Gerçekten geciken kargoların yüzde kaçını önceden yakaladığımızı ölçer.</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="font-bold text-white">Precision (Kesinlik)</div>
-              <div class="text-slate-400 mt-0.5">"Gecikecek" dediğimiz siparişlerin yüzde kaçının gerçekten geciktiğini gösterir.</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="font-bold text-white">ROC-AUC</div>
-              <div class="text-slate-400 mt-0.5">Tüm eşiklerde modelin geciken ve zamanında giden kargoları ayırma başarısıdır.</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="font-bold text-white">F1-Score</div>
-              <div class="text-slate-400 mt-0.5">Precision ve Recall değerlerinin dengeli harmonik ortalamasıdır.</div>
-            </div>
+            <div>• <strong>product_category_name_translation.csv:</strong> Yalnızca dil çeviri tablosudur.</div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Sağ Alt Sabit KargoBot AI Maskotu & Sohbet Penceresi -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <!-- Sohbet Penceresi -->
+    <div id="bot-pencere" class="hidden w-[340px] sm:w-[380px] bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-2xl shadow-2xl overflow-hidden sekme-aktif">
+      <div class="px-4 py-3 bg-gradient-to-r from-amber-500 to-emerald-500 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-zinc-950/25 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <rect x="12" y="18" width="40" height="32" rx="10" stroke="#ffffff" stroke-width="4"/>
+              <line x1="32" y1="8" x2="32" y2="18" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="32" cy="7" r="3.5" fill="#ffffff"/>
+              <circle cx="24" cy="34" r="3.5" fill="#ffffff" class="bot-goz"/>
+              <circle cx="40" cy="34" r="3.5" fill="#ffffff" class="bot-goz"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-xs leading-none">KargoBot AI Asistanı</div>
+            <div class="text-[10px] text-white/85 mt-1">Yerel • Canlı Tahmin & SHAP Destekli</div>
+          </div>
+        </div>
+        <button onclick="botPencereDegistir()" type="button" class="w-7 h-7 rounded-lg bg-black/20 hover:bg-black/35 text-xs font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Mesaj Geçmişi -->
+      <div id="bot-mesajlar" class="h-64 overflow-y-auto p-3.5 space-y-2.5 text-xs bg-stone-50 dark:bg-zinc-950/70">
+        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl rounded-tl-sm p-3 text-stone-700 dark:text-zinc-200 leading-relaxed">
+          Merhaba! Ben <strong>KargoBot</strong>. Ekrandaki son siparişin neden riskli çıktığını, SHAP etkenlerini veya riski düşürme yollarını bana sorabilirsin.
+        </div>
+      </div>
+
+      <!-- Hızlı Soru Butonları -->
+      <div class="px-3 py-2 border-t border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-wrap gap-1.5">
+        <button onclick="hizliSoruSor('Bu sipariş neden riskli çıktı?')" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer">
+          Neden riskli?
+        </button>
+        <button onclick="hizliSoruSor('Riski nasıl düşürürüm?')" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer">
+          Riski düşür
+        </button>
+        <button onclick="hizliSoruSor('En iyi model hangisi?')" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-stone-200 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-300 dark:hover:bg-zinc-700 cursor-pointer">
+          En iyi model?
+        </button>
+        <button onclick="hizliSoruSor('SHAP ne söylüyor?')" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-stone-200 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-300 dark:hover:bg-zinc-700 cursor-pointer">
+          SHAP özeti
+        </button>
+      </div>
+
+      <!-- Metin Girişi -->
+      <form id="bot-form" class="p-2.5 border-t border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-2">
+        <input id="bot-girdi" type="text" placeholder="Bir soru yazın..." class="flex-1 bg-stone-100 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">
+          Sor
+        </button>
+      </form>
+    </div>
+
+    <!-- Maskot Butonu -->
+    <button onclick="botPencereDegistir()" type="button" class="group flex items-center gap-2.5 pl-3.5 pr-2 py-2 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-amber-500/40 shadow-xl shadow-amber-500/15 hover:border-emerald-500/60 transition cursor-pointer bot-suzul">
+      <div class="text-right hidden sm:block">
+        <div class="text-xs font-extrabold leading-none">KargoBot AI</div>
+        <div class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-0.5">Asistana Sor</div>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-500 p-[2px]">
+        <div class="w-full h-full rounded-[10px] bg-zinc-950 flex items-center justify-center">
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+            <line x1="32" y1="8" x2="32" y2="18" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="32" cy="7" r="4" fill="#10b981"/>
+            <rect x="11" y="18" width="42" height="33" rx="11" fill="#18181b" stroke="#f59e0b" stroke-width="3.5"/>
+            <circle cx="24" cy="34" r="4" fill="#10b981" class="bot-goz"/>
+            <circle cx="40" cy="34" r="4" fill="#10b981" class="bot-goz"/>
+            <path d="M25 43C28 46 36 46 39 43" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Gizli Yazdırma Çerçevesi (PDF Rapor İçin) -->
+  <iframe id="pdf-yazdir-frame" class="hidden"></iframe>
+
   <script>
     let sonTopluCsv = "";
     let sonYuklenenHamCsv = "";
     let hazirSenaryolar = {};
     let sonEtkenler = [];
+    let sonTahminSonucu = null;
+    let sonWhatIfOnerileri = [];
     let tumXaiGoster = false;
     let tumMetrikVerisi = null;
-    let gaugeChart = null;
     let topluDonutChart = null;
     let sonSesMetni = "";
     let konusuyorMu = false;
+    const tumGrafikler = [];
 
     const EYALET_ADLARI = {
       BA: "Bahia (BA)",
@@ -696,14 +970,90 @@
     };
 
     const TABLO_ACIKLAMALARI = [
-      { ad: "olist_orders_dataset.csv", anahtar: "order_id", ozellik: "Tahmini Teslim Süresi, Onay Süresi, Ay, Hafta Sonu, Hedef (Gecikti/Zamanında)", neden: "Siparişin zaman çizelgesi ve gerçek gecikme etiketi bu tablodadır." },
-      { ad: "olist_order_items_dataset.csv", anahtar: "order_id, product_id, seller_id", ozellik: "Ürün Sayısı, Toplam Fiyat, Kargo Ücreti, Satıcı Hazırlık Limiti", neden: "Siparişin mali boyutu, kargo bedeli ve ürün/satıcı bağlantı köprüsüdür." },
+      { ad: "olist_orders_dataset.csv", anahtar: "order_id", ozellik: "Tahmini Teslim Süresi, Onay Süresi, Ay, Hafta Sonu, Gerçek Gecikme Etiketi", neden: "Siparişin zaman çizelgesi ve gerçek teslimat gecikme etiketi buradadır." },
+      { ad: "olist_order_items_dataset.csv", anahtar: "order_id, product_id, seller_id", ozellik: "Ürün Sayısı, Tutar, Kargo Ücreti, Satıcı Hazırlık Limiti", neden: "Siparişin mali boyutu, kargo bedeli ve ürün/satıcı bağlantı köprüsüdür." },
       { ad: "olist_products_dataset.csv", anahtar: "product_id", ozellik: "Ürün Ağırlığı (g), Hacim (cm³), Lojistik Desi Ağırlığı", neden: "Ağır ve büyük hacimli paketlerin taşıma/aktarma gecikmesini yakalar." },
-      { ad: "olist_order_payments_dataset.csv", anahtar: "order_id", ozellik: "Taksit Sayısı, Ödeme Türü (Kredi Kartı / Banka Fişi)", neden: "Banka fişi (boleto) gibi kanalların onay gecikmesini modele aktarır." },
-      { ad: "olist_customers_dataset.csv", anahtar: "customer_id, zip_code", ozellik: "Alıcı Eyaleti, Alıcı Posta Kodu", neden: "Siparişin hangi bölgeye ve hangi koordinata gideceğini belirler." },
-      { ad: "olist_sellers_dataset.csv", anahtar: "seller_id, zip_code", ozellik: "Satıcı Eyaleti, Şehirler Arası Gönderim Bayrağı", neden: "Kargonun çıkış noktasını ve eyaletler arası geçiş durumunu sağlar." },
+      { ad: "olist_order_payments_dataset.csv", anahtar: "order_id", ozellik: "Taksit Sayısı, Ödeme Türü (Kredi Kartı / Banka Fişi)", neden: "Banka fişi gibi kanalların onay gecikmesini modele aktarır." },
+      { ad: "olist_customers_dataset.csv", anahtar: "customer_id, zip_code", ozellik: "Alıcı Bölgesi, Alıcı Posta Kodu", neden: "Siparişin hangi bölgeye ve koordinata gideceğini belirler." },
+      { ad: "olist_sellers_dataset.csv", anahtar: "seller_id, zip_code", ozellik: "Satıcı Bölgesi, Şehirler Arası Gönderim Bayrağı", neden: "Kargonun çıkış noktasını ve bölgeler arası geçiş durumunu sağlar." },
       { ad: "olist_geolocation_dataset.csv", anahtar: "zip_code_prefix", ozellik: "Haversine Mesafe (km), Günlük Gerekli Hız, Km Başına Kargo", neden: "Alıcı ve satıcı enlem-boylamından gerçek kuş uçuşu mesafeyi hesaplar." }
     ];
+
+    function koyuModMu() {
+      return document.documentElement.classList.contains("dark");
+    }
+
+    function grafikRenkleri() {
+      return koyuModMu()
+        ? { metin: "#a1a1aa", etiket: "#e4e4e7", izgara: "#27272a" }
+        : { metin: "#57534e", etiket: "#292524", izgara: "#e7e5e4" };
+    }
+
+    function grafikTemasiniGuncelle() {
+      const r = grafikRenkleri();
+      tumGrafikler.forEach(chart => {
+        if (chart.options.plugins?.legend?.labels) {
+          chart.options.plugins.legend.labels.color = r.etiket;
+        }
+        if (chart.options.scales) {
+          Object.values(chart.options.scales).forEach(eksen => {
+            if (eksen.ticks) eksen.ticks.color = r.metin;
+            if (eksen.title) eksen.title.color = r.metin;
+            if (eksen.grid && eksen.grid.display !== false) eksen.grid.color = r.izgara;
+          });
+        }
+        chart.update();
+      });
+    }
+
+    function ayarButonlariniGuncelle() {
+      const koyu = koyuModMu();
+      const aktifSinif = "px-4 py-2.5 rounded-xl text-xs font-bold border bg-amber-500 text-white border-amber-500 transition cursor-pointer";
+      const pasifSinif = "px-4 py-2.5 rounded-xl text-xs font-bold border bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-700 transition cursor-pointer";
+      document.getElementById("btn-tema-dark").className = koyu ? aktifSinif : pasifSinif;
+      document.getElementById("btn-tema-light").className = !koyu ? aktifSinif : pasifSinif;
+
+      const aktifShap = "px-3 py-2 rounded-xl text-xs font-bold border bg-emerald-500 text-white border-emerald-500 transition cursor-pointer";
+      const pasifShap = "px-3 py-2 rounded-xl text-xs font-bold border bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-zinc-700 transition cursor-pointer";
+      document.getElementById("btn-shap-6").className = !tumXaiGoster ? aktifShap : pasifShap;
+      document.getElementById("btn-shap-18").className = tumXaiGoster ? aktifShap : pasifShap;
+    }
+
+    function temaUygula(koyu) {
+      document.documentElement.classList.toggle("dark", koyu);
+      localStorage.setItem("kargozeka_tema", koyu ? "dark" : "light");
+      ayarButonlariniGuncelle();
+      grafikTemasiniGuncelle();
+    }
+
+    function ayarlariAc() {
+      ayarButonlariniGuncelle();
+      document.getElementById("ayarlar-modal").classList.remove("hidden");
+    }
+
+    function ayarlariKapat() {
+      document.getElementById("ayarlar-modal").classList.add("hidden");
+    }
+
+    function varsayilanEsikAyarla(deger) {
+      document.getElementById("ayar-esik-deger").textContent = "%" + deger;
+      document.getElementById("esik_degeri").value = deger;
+      document.getElementById("esik-etiket").textContent = "%" + deger;
+      document.getElementById("toplu_esik_degeri").value = deger;
+      document.getElementById("toplu-esik-etiket").textContent = "%" + deger;
+      if (sonYuklenenHamCsv) csvMetniniGonder(sonYuklenenHamCsv);
+    }
+
+    function shapModAyarla(tumu) {
+      tumXaiGoster = tumu;
+      ayarButonlariniGuncelle();
+      if (sonEtkenler.length) {
+        document.getElementById("tum-xai-btn").textContent = tumXaiGoster
+          ? "Sadece İlk 6 Özelliği Göster"
+          : `Tüm ${sonEtkenler.length} Özelliği Göster`;
+        xaiListesiniCiz();
+      }
+    }
 
     function sekmeAc(ad) {
       document.querySelectorAll(".sekme").forEach(el => {
@@ -716,66 +1066,236 @@
       hedef.classList.add("sekme-aktif");
 
       document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.className = "nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/90 hover:text-white border border-transparent transition cursor-pointer";
+        btn.className = "nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer";
       });
-      document.getElementById("nav-" + ad).className = "nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition cursor-pointer";
+      document.getElementById("nav-" + ad).className = "nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white shadow-sm transition cursor-pointer";
 
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (ad === "gecmis") gecmisiYukle();
     }
 
+    function canliOtomatikOzellikleriHesapla() {
+      const mesafe = Math.max(parseFloat(document.getElementById("mesafe_km").value || "1"), 1);
+      const gun = Math.max(parseFloat(document.getElementById("tahmini_teslim_gun").value || "1"), 1);
+      const fiyat = Math.max(parseFloat(document.getElementById("toplam_fiyat").value || "1"), 1);
+      const kargo = Math.max(parseFloat(document.getElementById("kargo_ucreti").value || "0"), 0);
+      const hacim = Math.max(parseFloat(document.getElementById("urun_hacmi_cm3").value || "100"), 100);
+
+      document.getElementById("lbl-mesafe").textContent = Math.round(mesafe) + " km";
+      document.getElementById("lbl-teslim").textContent = Math.round(gun) + " gün";
+      document.getElementById("oto-hiz").textContent = (mesafe / gun).toFixed(1) + " km/gün";
+      document.getElementById("oto-desi").textContent = (hacim / 3000.0).toFixed(2) + " desi";
+      document.getElementById("oto-oran").textContent = "%" + ((kargo / fiyat) * 100).toFixed(1);
+      document.getElementById("oto-km-kargo").textContent = (kargo / mesafe).toFixed(3) + " birim/km";
+    }
+
+    function svgGaugeGuncelle(olasilik) {
+      const temiz = Math.max(0, Math.min(100, olasilik));
+      const uzunluk = 289;
+      const offset = uzunluk - (uzunluk * temiz) / 100;
+      const aci = -90 + (temiz * 1.8);
+      document.getElementById("gauge-arc").style.strokeDashoffset = offset;
+      document.getElementById("gauge-needle").style.transform = `rotate(${aci}deg)`;
+    }
+
+    function rotaAkisiniGuncelle(sonuc) {
+      const ozet = sonuc.girdi_ozet;
+      document.getElementById("rota-ozet-etiket").textContent =
+        `${ozet.mesafe_km} km • ${ozet.tahmini_teslim_gun} Gün • ${ozet.bolge}`;
+      document.getElementById("rota-hiz-bilgi").textContent = `Gerekli Hız: ${ozet.gunluk_hiz} km/gün`;
+      document.getElementById("rota-desi-bilgi").textContent = `Paket: ${ozet.urun_agirligi_g} g • ${ozet.desi} desi`;
+
+      const cizgi = document.getElementById("rota-cizgi");
+      const paket = document.getElementById("rota-hareketli");
+      const hedef = document.getElementById("rota-hedef-nokta");
+      const durum = document.getElementById("rota-durum-bilgi");
+
+      if (sonuc.risk_seviyesi === "YÜKSEK RİSK") {
+        cizgi.className = "w-full h-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 opacity-50";
+        paket.className = "rota-kargo-yavas absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose-600 text-white shadow-lg shadow-rose-500/40 flex items-center justify-center";
+        hedef.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+        durum.textContent = "Akış Durumu: Darboğaz / Gecikme Alarmı";
+        durum.className = "font-bold text-rose-600 dark:text-rose-400";
+      } else if (sonuc.risk_seviyesi === "ORTA RİSK") {
+        cizgi.className = "w-full h-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 opacity-50";
+        paket.className = "rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-amber-500 text-white shadow-lg shadow-amber-500/35 flex items-center justify-center";
+        hedef.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+        durum.textContent = "Akış Durumu: Yakın Takip Gerekli";
+        durum.className = "font-bold text-amber-600 dark:text-amber-400";
+      } else {
+        cizgi.className = "w-full h-1.5 rounded-full bg-gradient-to-r from-teal-500 via-emerald-500 to-emerald-400 opacity-50";
+        paket.className = "rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-emerald-500 text-white shadow-lg shadow-emerald-500/35 flex items-center justify-center";
+        hedef.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        durum.textContent = "Akış Durumu: Sorunsuz & Zamanında";
+        durum.className = "font-bold text-emerald-600 dark:text-emerald-400";
+      }
+    }
+
+    function whatIfUygula(idx) {
+      const oneri = sonWhatIfOnerileri[idx];
+      if (!oneri || !oneri.degisiklikler) return;
+      for (const [k, v] of Object.entries(oneri.degisiklikler)) {
+        const alan = document.getElementById(k);
+        if (alan) alan.value = v;
+      }
+      canliOtomatikOzellikleriHesapla();
+      document.getElementById("tahmin-form").dispatchEvent(new Event("submit"));
+    }
+
+    function raporPdfAl() {
+      if (!sonTahminSonucu) return;
+      const s = sonTahminSonucu;
+      const oz = s.girdi_ozet;
+      const tarih = new Date().toLocaleString("tr-TR");
+      const kiyasSatirlari = s.tum_model_kiyas.map(k =>
+        `<tr><td>${k.model}${k.secili ? " (Seçili)" : ""}</td><td><strong>%${Number(k.olasilik).toFixed(1)}</strong></td></tr>`
+      ).join("");
+      const shapSatirlari = s.etkenler.slice(0, 8).map(e =>
+        `<tr><td>${e.ozellik}</td><td>${e.deger}</td><td style="color:${e.etki >= 0 ? '#dc2626' : '#059669'};font-weight:700;">${e.etki >= 0 ? '+' : ''}${e.etki} puan</td></tr>`
+      ).join("");
+      const oneriSatirlari = (s.what_if || []).length
+        ? s.what_if.map(o => `<li>${o.aksiyon} — <strong>-%${o.kazanc} düşüş (Yeni Risk: %${o.yeni_olasilik})</strong></li>`).join("")
+        : "<li>Sipariş düşük riskli olduğu için ek müdahale gerekmiyor.</li>";
+
+      const html = `
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="UTF-8" />
+          <title>KargoZeka AI — Sipariş Risk Raporu</title>
+          <style>
+            body { font-family: Segoe UI, Arial, sans-serif; color: #1c1917; padding: 28px; font-size: 12px; }
+            .ust { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f59e0b; padding-bottom: 12px; margin-bottom: 18px; }
+            .baslik { font-size: 20px; font-weight: 800; }
+            .rozet { padding: 6px 14px; border-radius: 999px; font-weight: 800; color: #fff; background: ${s.risk_seviyesi === 'YÜKSEK RİSK' ? '#dc2626' : s.risk_seviyesi === 'ORTA RİSK' ? '#d97706' : '#059669'}; }
+            .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+            .kutu { border: 1px solid #d6d3d1; border-radius: 10px; padding: 10px; background: #fafaf9; }
+            .etiket { font-size: 10px; color: #57534e; text-transform: uppercase; }
+            .deger { font-size: 16px; font-weight: 800; margin-top: 3px; }
+            h3 { font-size: 13px; margin: 16px 0 8px 0; border-left: 4px solid #f59e0b; padding-left: 8px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+            th, td { border-bottom: 1px solid #e7e5e4; padding: 6px 8px; text-align: left; }
+            th { background: #f5f5f4; font-size: 11px; }
+            .oneri-kutu { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px; }
+          </style>
+        </head>
+        <body>
+          <div class="ust">
+            <div>
+              <div class="baslik">KargoZeka AI — Sipariş Gecikme Risk Raporu</div>
+              <div style="color:#57534e;margin-top:4px;">Model: ${s.model_adi} | Tarih: ${tarih} | Eşik: %${s.esik_degeri}</div>
+            </div>
+            <div class="rozet">%${Number(s.gecikme_olasiligi).toFixed(1)} — ${s.risk_seviyesi}</div>
+          </div>
+
+          <div class="grid">
+            <div class="kutu"><div class="etiket">Mesafe & Bölge</div><div class="deger">${oz.mesafe_km} km</div><div>${oz.bolge}</div></div>
+            <div class="kutu"><div class="etiket">Söz Verilen Süre</div><div class="deger">${oz.tahmini_teslim_gun} gün</div><div>Hız: ${oz.gunluk_hiz} km/gün</div></div>
+            <div class="kutu"><div class="etiket">Paket Boyutu</div><div class="deger">${oz.urun_agirligi_g} g</div><div>${oz.desi} desi</div></div>
+            <div class="kutu"><div class="etiket">Tutar & Kargo</div><div class="deger">${oz.toplam_fiyat} Birim</div><div>Kargo: ${oz.kargo_ucreti} Birim</div></div>
+          </div>
+
+          <div class="oneri-kutu">
+            <strong>Karar Özeti:</strong> ${s.ai_rapor.ozet}<br/>
+            <strong>Operasyon Önerisi:</strong> ${s.ai_rapor.aksiyon}
+          </div>
+
+          <h3>5 Modelin Karşılaştırmalı Olasılık Sonuçları</h3>
+          <table>
+            <thead><tr><th>Algoritma</th><th>Gecikme Olasılığı</th></tr></thead>
+            <tbody>${kiyasSatirlari}</tbody>
+          </table>
+
+          <h3>Açıklanabilir AI (${s.xai_yontem || 'SHAP'}) — İlk 8 Etken</h3>
+          <table>
+            <thead><tr><th>Özellik</th><th>Sipariş Değeri</th><th>Risk Etkisi</th></tr></thead>
+            <tbody>${shapSatirlari}</tbody>
+          </table>
+
+          <h3>Riski Düşürme Önerileri (What-If Simülasyonu)</h3>
+          <ul>${oneriSatirlari}</ul>
+        </body>
+        </html>
+      `;
+
+      const frame = document.getElementById("pdf-yazdir-frame");
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(html);
+      doc.close();
+      setTimeout(() => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      }, 250);
+    }
+
+    function botPencereDegistir() {
+      const pencere = document.getElementById("bot-pencere");
+      pencere.classList.toggle("hidden");
+      if (!pencere.classList.contains("hidden")) {
+        document.getElementById("bot-girdi").focus();
+      }
+    }
+
+    function botMesajEkle(kim, metin) {
+      const alan = document.getElementById("bot-mesajlar");
+      const satir = document.createElement("div");
+      const temizMetin = metin.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br/>");
+      if (kim === "kullanici") {
+        satir.className = "ml-auto max-w-[85%] bg-amber-500 text-white rounded-xl rounded-tr-sm p-2.5 leading-relaxed";
+      } else {
+        satir.className = "mr-auto max-w-[92%] bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl rounded-tl-sm p-2.5 text-stone-700 dark:text-zinc-200 leading-relaxed";
+      }
+      satir.innerHTML = temizMetin;
+      alan.appendChild(satir);
+      alan.scrollTop = alan.scrollHeight;
+    }
+
+    async function botaGonder(soru) {
+      const temiz = soru.trim();
+      if (!temiz) return;
+      botMesajEkle("kullanici", temiz);
+      const res = await fetch("/api/asistan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mesaj: temiz, son_sonuc: sonTahminSonucu })
+      });
+      const data = await res.json();
+      botMesajEkle("bot", data.cevap);
+    }
+
+    function hizliSoruSor(soru) {
+      botaGonder(soru);
+    }
+
+    document.getElementById("bot-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const girdi = document.getElementById("bot-girdi");
+      const metin = girdi.value;
+      girdi.value = "";
+      botaGonder(metin);
+    });
+
     function raporuSesliOku() {
       if (!sonSesMetni || !("speechSynthesis" in window)) return;
       const btn = document.getElementById("ses-btn");
-
       if (konusuyorMu) {
         window.speechSynthesis.cancel();
         konusuyorMu = false;
         btn.textContent = "Sesli Dinle";
         return;
       }
-
       window.speechSynthesis.cancel();
       const konusma = new SpeechSynthesisUtterance(sonSesMetni);
       konusma.lang = "tr-TR";
       konusma.rate = 0.96;
-      const sesler = window.speechSynthesis.getVoices();
-      const trSes = sesler.find(s => s.lang && s.lang.toLowerCase().includes("tr"));
+      const trSes = window.speechSynthesis.getVoices().find(s => s.lang && s.lang.toLowerCase().includes("tr"));
       if (trSes) konusma.voice = trSes;
-
       konusma.onend = () => { konusuyorMu = false; btn.textContent = "Sesli Dinle"; };
       konusma.onerror = () => { konusuyorMu = false; btn.textContent = "Sesli Dinle"; };
-
       konusuyorMu = true;
       btn.textContent = "Durdur";
       window.speechSynthesis.speak(konusma);
-    }
-
-    function gaugeGuncelle(olasilik, renk) {
-      const kalan = Math.max(100 - olasilik, 0);
-      if (!gaugeChart) {
-        gaugeChart = new Chart(document.getElementById("risk-gauge"), {
-          type: "doughnut",
-          data: {
-            datasets: [{
-              data: [olasilik, kalan],
-              backgroundColor: [renk, "#1e293b"],
-              borderWidth: 0
-            }]
-          },
-          options: {
-            rotation: -90,
-            circumference: 180,
-            cutout: "78%",
-            plugins: { legend: { display: false }, tooltip: { enabled: false } },
-            animation: { duration: 450 }
-          }
-        });
-      } else {
-        gaugeChart.data.datasets[0].data = [olasilik, kalan];
-        gaugeChart.data.datasets[0].backgroundColor = [renk, "#1e293b"];
-        gaugeChart.update();
-      }
     }
 
     function topluDonutGuncelle(yuksek, orta, guvenli) {
@@ -785,16 +1305,9 @@
           type: "doughnut",
           data: {
             labels: ["Yüksek Risk", "Orta Risk", "Zamanında"],
-            datasets: [{
-              data: veriler,
-              backgroundColor: ["#f43f5e", "#f59e0b", "#10b981"],
-              borderWidth: 0
-            }]
+            datasets: [{ data: veriler, backgroundColor: ["#e11d48", "#f59e0b", "#10b981"], borderWidth: 0 }]
           },
-          options: {
-            cutout: "65%",
-            plugins: { legend: { display: false } }
-          }
+          options: { cutout: "66%", plugins: { legend: { display: false } } }
         });
       } else {
         topluDonutChart.data.datasets[0].data = veriler;
@@ -821,19 +1334,18 @@
 
     function xaiListesiniCiz() {
       const gosterilecek = tumXaiGoster ? sonEtkenler : sonEtkenler.slice(0, 6);
-      const xaiListe = document.getElementById("xai-liste");
-      xaiListe.innerHTML = gosterilecek.map(et => {
+      document.getElementById("xai-liste").innerHTML = gosterilecek.map(et => {
         const pozitif = et.etki >= 0;
         const genislik = Math.min(Math.abs(et.etki) * 2.5, 100);
         return `
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="bg-stone-50 dark:bg-zinc-950/70 border border-stone-200 dark:border-zinc-800 rounded-xl p-3">
             <div class="flex justify-between text-xs mb-1.5">
-              <div class="text-slate-200 font-medium">${et.ozellik} (Değer: ${et.deger})</div>
-              <div class="${pozitif ? 'text-rose-400' : 'text-emerald-400'} font-bold">
+              <div class="font-semibold">${et.ozellik} — Değer: ${et.deger}</div>
+              <div class="${pozitif ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} font-bold">
                 ${pozitif ? '+' : ''}${et.etki} puan
               </div>
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-2">
+            <div class="w-full bg-stone-200 dark:bg-zinc-800 rounded-full h-2">
               <div class="h-2 rounded-full ${pozitif ? 'bg-rose-500' : 'bg-emerald-500'}" style="width: ${genislik}%"></div>
             </div>
           </div>`;
@@ -841,11 +1353,7 @@
     }
 
     function tumXaiDegistir() {
-      tumXaiGoster = !tumXaiGoster;
-      document.getElementById("tum-xai-btn").textContent = tumXaiGoster
-        ? "Sadece İlk 6 Özelliği Göster"
-        : `Tüm ${sonEtkenler.length} Özelliği Göster`;
-      xaiListesiniCiz();
+      shapModAyarla(!tumXaiGoster);
     }
 
     function senaryoYukle(tip) {
@@ -857,11 +1365,14 @@
         const alan = document.getElementById(k);
         if (alan) alan.value = v;
       }
+      canliOtomatikOzellikleriHesapla();
       document.getElementById("tahmin-form").dispatchEvent(new Event("submit"));
     }
 
     async function verileriBaslat() {
-      gaugeGuncelle(0, "#38bdf8");
+      const kayitliTema = localStorage.getItem("kargozeka_tema");
+      temaUygula(kayitliTema !== "light");
+      canliOtomatikOzellikleriHesapla();
 
       const [metrikRes, edaRes, senaryoRes] = await Promise.all([
         fetch("/api/metrikler"),
@@ -887,15 +1398,17 @@
       document.getElementById("kpi-mesafe").textContent = eda.ort_mesafe_km + " km";
       document.getElementById("kpi-teslim").textContent = eda.ort_teslim_gun + " gün";
 
-      new Chart(document.getElementById("eda-aylik-grafik"), {
+      const r = grafikRenkleri();
+
+      tumGrafikler.push(new Chart(document.getElementById("eda-aylik-grafik"), {
         type: "line",
         data: {
           labels: Object.keys(eda.aylik_gecikme).map(a => a + ". Ay"),
           datasets: [{
             label: "Gecikme Oranı (%)",
             data: Object.values(eda.aylik_gecikme),
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.15)",
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245, 158, 11, 0.14)",
             fill: true,
             tension: 0.35
           }]
@@ -903,86 +1416,86 @@
         options: {
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+            x: { ticks: { color: r.metin }, grid: { color: r.izgara } },
+            y: { ticks: { color: r.metin }, grid: { color: r.izgara } }
           }
         }
-      });
+      }));
 
       const eyaletEtiketleri = Object.keys(eda.eyalet_gecikme).map(k => EYALET_ADLARI[k] || k);
-      new Chart(document.getElementById("eda-eyalet-grafik"), {
+      tumGrafikler.push(new Chart(document.getElementById("eda-eyalet-grafik"), {
         type: "bar",
         data: {
           labels: eyaletEtiketleri,
           datasets: [{
             label: "Gecikme Oranı (%)",
             data: Object.values(eda.eyalet_gecikme),
-            backgroundColor: "#f43f5e",
+            backgroundColor: "#e11d48",
             borderRadius: 6
           }]
         },
         options: {
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: "#e2e8f0", font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+            x: { ticks: { color: r.metin, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: r.metin }, grid: { color: r.izgara } }
           }
         }
-      });
+      }));
 
       if (eda.mesafe_gecikme) {
-        new Chart(document.getElementById("eda-mesafe-grafik"), {
+        tumGrafikler.push(new Chart(document.getElementById("eda-mesafe-grafik"), {
           type: "bar",
           data: {
             labels: Object.keys(eda.mesafe_gecikme),
             datasets: [{
               label: "Gecikme Oranı (%)",
               data: Object.values(eda.mesafe_gecikme),
-              backgroundColor: "#a78bfa",
-              borderRadius: 6
+              backgroundColor: "#0d9488",
+              borderRadius: 8
             }]
           },
           options: {
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#e2e8f0" }, grid: { display: false } },
-              y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+              x: { ticks: { color: r.metin }, grid: { display: false } },
+              y: { ticks: { color: r.metin }, grid: { color: r.izgara } }
             }
           }
-        });
+        }));
       }
 
       if (eda.odeme_gecikme) {
-        new Chart(document.getElementById("eda-odeme-grafik"), {
+        tumGrafikler.push(new Chart(document.getElementById("eda-odeme-grafik"), {
           type: "bar",
           data: {
             labels: Object.keys(eda.odeme_gecikme),
             datasets: [{
               label: "Gecikme Oranı (%)",
               data: Object.values(eda.odeme_gecikme),
-              backgroundColor: "#fbbf24",
-              borderRadius: 6
+              backgroundColor: "#ea580c",
+              borderRadius: 8
             }]
           },
           options: {
             indexAxis: "y",
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-              y: { ticks: { color: "#e2e8f0" }, grid: { display: false } }
+              x: { ticks: { color: r.metin }, grid: { color: r.izgara } },
+              y: { ticks: { color: r.metin }, grid: { display: false } }
             }
           }
-        });
+        }));
       }
 
       const satirlar = eda.tablo_satirlari || {};
       document.getElementById("tablo-mimari-govde").innerHTML = TABLO_ACIKLAMALARI.map(t => `
-        <tr class="text-slate-300">
-          <td class="py-3 pr-3 font-mono text-sky-300 font-semibold">${t.ad}</td>
-          <td class="py-3 px-3 font-bold text-white">${satirlar[t.ad] ? satirlar[t.ad].toLocaleString("tr-TR") : "-"}</td>
-          <td class="py-3 px-3 font-mono text-emerald-300">${t.anahtar}</td>
+        <tr>
+          <td class="py-3 pr-3 font-mono text-amber-700 dark:text-amber-400 font-bold">${t.ad}</td>
+          <td class="py-3 px-3 font-bold">${satirlar[t.ad] ? satirlar[t.ad].toLocaleString("tr-TR") : "-"}</td>
+          <td class="py-3 px-3 font-mono text-emerald-700 dark:text-emerald-400">${t.anahtar}</td>
           <td class="py-3 px-3">${t.ozellik}</td>
-          <td class="py-3 pl-3 text-slate-400">${t.neden}</td>
+          <td class="py-3 pl-3 text-stone-500 dark:text-zinc-400">${t.neden}</td>
         </tr>
       `).join("");
 
@@ -991,25 +1504,25 @@
       for (const [ad, m] of Object.entries(metrik.modeller)) {
         const enIyi = ad === metrik.en_iyi_model;
         const cvMetin = m.cv_auc_mean !== undefined
-          ? `${(m.cv_auc_mean * 100).toFixed(1)}\% (±${(m.cv_auc_std * 100).toFixed(1)})`
+          ? `${(m.cv_auc_mean * 100).toFixed(1)}% (±${(m.cv_auc_std * 100).toFixed(1)})`
           : "-";
         tbody.innerHTML += `
-          <tr class="${enIyi ? 'bg-sky-500/10 font-semibold text-white' : 'text-slate-300'}">
-            <td class="py-3 pr-3">${ad}${enIyi ? '★' : ''}</td>
+          <tr class="${enIyi ? 'bg-amber-500/10 font-bold' : ''}">
+            <td class="py-3 pr-3">${ad} ${enIyi ? '★' : ''}</td>
             <td class="py-3 px-2">${(m.accuracy * 100).toFixed(1)}%</td>
             <td class="py-3 px-2">${(m.precision * 100).toFixed(1)}%</td>
-            <td class="py-3 px-2 text-sky-300 font-semibold">${(m.recall * 100).toFixed(1)}%</td>
+            <td class="py-3 px-2 text-amber-600 dark:text-amber-400 font-bold">${(m.recall * 100).toFixed(1)}%</td>
             <td class="py-3 px-2">${(m.f1_score * 100).toFixed(1)}%</td>
-            <td class="py-3 px-2 text-emerald-300 font-semibold">${(m.roc_auc * 100).toFixed(1)}%</td>
-            <td class="py-3 pl-2 text-violet-300 font-semibold">${cvMetin}</td>
+            <td class="py-3 px-2 text-emerald-600 dark:text-emerald-400 font-bold">${(m.roc_auc * 100).toFixed(1)}%</td>
+            <td class="py-3 pl-2 text-violet-600 dark:text-violet-400 font-semibold">${cvMetin}</td>
           </tr>`;
       }
 
       hataMatrisiGuncelle(metrik.en_iyi_model);
 
-      const renkler = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#f43f5e"];
+      const renkler = ["#f59e0b", "#10b981", "#0d9488", "#e11d48", "#8b5cf6"];
       const rocDatasets = Object.entries(metrik.roc_egrileri).map(([ad, egri], i) => ({
-        label: `${ad} (AUC:${egri.auc.toFixed(3)})`,
+        label: `${ad} (AUC: ${egri.auc.toFixed(3)})`,
         data: egri.fpr.map((x, idx) => ({ x: x, y: egri.tpr[idx] })),
         borderColor: renkler[i % renkler.length],
         borderWidth: 2,
@@ -1017,57 +1530,57 @@
         tension: 0.2
       }));
       rocDatasets.push({
-        label: "Rastgele Tahmin (AUC: 0.500)",
+        label: "Rastgele Tahmin (0.500)",
         data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
-        borderColor: "#475569",
+        borderColor: "#a8a29e",
         borderDash: [6, 6],
         borderWidth: 1.5,
         pointRadius: 0
       });
 
-      new Chart(document.getElementById("roc-grafik"), {
+      tumGrafikler.push(new Chart(document.getElementById("roc-grafik"), {
         type: "scatter",
         data: { datasets: rocDatasets },
         options: {
           showLine: true,
-          plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+          plugins: { legend: { labels: { color: r.etiket, font: { size: 11 } } } },
           scales: {
-            x: { title: { display: true, text: "Yanlış Alarm Oranı (FPR)", color: "#94a3b8" }, min: 0, max: 1, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-            y: { title: { display: true, text: "Doğru Yakalama Oranı (TPR)", color: "#94a3b8" }, min: 0, max: 1, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+            x: { title: { display: true, text: "Yanlış Alarm Oranı (FPR)", color: r.metin }, min: 0, max: 1, ticks: { color: r.metin }, grid: { color: r.izgara } },
+            y: { title: { display: true, text: "Doğru Yakalama Oranı (TPR)", color: r.metin }, min: 0, max: 1, ticks: { color: r.metin }, grid: { color: r.izgara } }
           }
         }
-      });
+      }));
 
       if (metrik.esik_analizi && metrik.esik_analizi.length) {
-        new Chart(document.getElementById("esik-grafik"), {
+        tumGrafikler.push(new Chart(document.getElementById("esik-grafik"), {
           type: "line",
           data: {
             labels: metrik.esik_analizi.map(x => "%" + x.esik),
             datasets: [
-              { label: "Recall (Yakalama %)", data: metrik.esik_analizi.map(x => x.recall), borderColor: "#38bdf8", tension: 0.3 },
-              { label: "Precision (Kesinlik %)", data: metrik.esik_analizi.map(x => x.precision), borderColor: "#f43f5e", tension: 0.3 },
-              { label: "F1-Score (%)", data: metrik.esik_analizi.map(x => x.f1), borderColor: "#34d399", tension: 0.3 }
+              { label: "Recall (%)", data: metrik.esik_analizi.map(x => x.recall), borderColor: "#f59e0b", tension: 0.3 },
+              { label: "Precision (%)", data: metrik.esik_analizi.map(x => x.precision), borderColor: "#e11d48", tension: 0.3 },
+              { label: "F1-Score (%)", data: metrik.esik_analizi.map(x => x.f1), borderColor: "#10b981", tension: 0.3 }
             ]
           },
           options: {
-            plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+            plugins: { legend: { labels: { color: r.etiket, font: { size: 11 } } } },
             scales: {
-              x: { title: { display: true, text: "Karar Eşiği (Threshold)", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-              y: { title: { display: true, text: "Skor (%)", color: "#94a3b8" }, min: 0, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+              x: { title: { display: true, text: "Karar Eşiği (Threshold)", color: r.metin }, ticks: { color: r.metin }, grid: { color: r.izgara } },
+              y: { title: { display: true, text: "Skor (%)", color: r.metin }, min: 0, max: 100, ticks: { color: r.metin }, grid: { color: r.izgara } }
             }
           }
-        });
+        }));
       }
 
       const etiketHarita = metrik.ozellik_etiketleri || {};
       const onemler = Object.entries(metrik.ozellik_onemleri).slice(0, 10);
-      new Chart(document.getElementById("onem-grafik"), {
+      tumGrafikler.push(new Chart(document.getElementById("onem-grafik"), {
         type: "bar",
         data: {
           labels: onemler.map(x => etiketHarita[x[0]] || x[0]),
           datasets: [{
             data: onemler.map(x => Number((x[1] * 100).toFixed(1))),
-            backgroundColor: "#38bdf8",
+            backgroundColor: "#f59e0b",
             borderRadius: 6
           }]
         },
@@ -1075,15 +1588,17 @@
           indexAxis: "y",
           plugins: { legend: { display: false } },
           scales: {
-            x: { title: { display: true, text: "Ağırlık Payı (%)", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#e2e8f0", font: { size: 11 } }, grid: { display: false } }
+            x: { title: { display: true, text: "Ağırlık Payı (%)", color: r.metin }, ticks: { color: r.metin }, grid: { color: r.izgara } },
+            y: { ticks: { color: r.metin, font: { size: 11 } }, grid: { display: false } }
           }
         }
-      });
+      }));
     }
 
     document.getElementById("tahmin-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      canliOtomatikOzellikleriHesapla();
+
       const payload = {
         mesafe_km: parseFloat(document.getElementById("mesafe_km").value),
         urun_sayisi: parseInt(document.getElementById("urun_sayisi").value),
@@ -1109,6 +1624,13 @@
         body: JSON.stringify(payload)
       });
       const sonuc = await res.json();
+      sonTahminSonucu = sonuc;
+
+      document.getElementById("sonuc-bekleme").classList.add("hidden");
+      document.getElementById("sonuc-icerik").classList.remove("hidden");
+
+      rotaAkisiniGuncelle(sonuc);
+      svgGaugeGuncelle(sonuc.gecikme_olasiligi);
 
       const yuzdeEl = document.getElementById("risk-yuzde");
       const rozet = document.getElementById("risk-rozet");
@@ -1116,24 +1638,18 @@
       rozet.textContent = sonuc.risk_seviyesi;
 
       if (sonuc.risk_seviyesi === "YÜKSEK RİSK") {
-        gaugeGuncelle(sonuc.gecikme_olasiligi, "#f43f5e");
-        yuzdeEl.className = "text-3xl font-black text-rose-400";
-        rozet.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400";
+        yuzdeEl.className = "text-3xl font-black text-rose-600 dark:text-rose-400";
+        rozet.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400";
       } else if (sonuc.risk_seviyesi === "ORTA RİSK") {
-        gaugeGuncelle(sonuc.gecikme_olasiligi, "#f59e0b");
-        yuzdeEl.className = "text-3xl font-black text-amber-400";
-        rozet.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400";
+        yuzdeEl.className = "text-3xl font-black text-amber-600 dark:text-amber-400";
+        rozet.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400";
       } else {
-        gaugeGuncelle(sonuc.gecikme_olasiligi, "#10b981");
-        yuzdeEl.className = "text-3xl font-black text-emerald-400";
-        rozet.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400";
+        yuzdeEl.className = "text-3xl font-black text-emerald-600 dark:text-emerald-400";
+        rozet.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
       }
 
       document.getElementById("ai-ozet").textContent = sonuc.ai_rapor.ozet;
       sonSesMetni = sonuc.ai_rapor.ses_metni;
-      document.getElementById("ses-btn").classList.remove("hidden");
-
-      document.getElementById("ai-detaylar").classList.remove("hidden");
       document.getElementById("ai-artiranlar").textContent = sonuc.ai_rapor.artiranlar.length
         ? sonuc.ai_rapor.artiranlar.join(" • ")
         : "Belirgin risk artırıcı etken yok.";
@@ -1142,16 +1658,38 @@
         : "Belirgin risk azaltıcı etken yok.";
       document.getElementById("ai-aksiyon").textContent = sonuc.ai_rapor.aksiyon;
 
-      document.getElementById("canli-kiyas-alani").classList.remove("hidden");
       document.getElementById("canli-kiyas-grid").innerHTML = sonuc.tum_model_kiyas.map(item => `
-        <div class="rounded-xl p-3 border ${item.secili ? 'bg-sky-500/15 border-sky-500/40' : 'bg-slate-950/70 border-slate-800'}">
-          <div class="text-[10px] text-slate-400 leading-tight mb-1">${item.model}</div>
-          <div class="text-lg font-extrabold ${item.olasilik >= payload.esik_degeri ? 'text-rose-400' : 'text-emerald-400'}">\%${Number(item.olasilik).toFixed(1)}</div>
+        <div class="rounded-xl p-2.5 border ${item.secili ? 'bg-amber-500/15 border-amber-500/50' : 'bg-stone-50 dark:bg-zinc-950/70 border-stone-200 dark:border-zinc-800'}">
+          <div class="text-[10px] text-stone-500 dark:text-zinc-400 leading-tight mb-1">${item.model}</div>
+          <div class="text-base font-extrabold ${item.olasilik >= payload.esik_degeri ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">%${Number(item.olasilik).toFixed(1)}</div>
         </div>
       `).join("");
 
+      // What-If Önerileri + Tek Tıkla Simüle Et
+      sonWhatIfOnerileri = sonuc.what_if || [];
+      const wiKart = document.getElementById("what-if-kart");
+      const wiListe = document.getElementById("what-if-liste");
+      if (sonWhatIfOnerileri.length && sonuc.risk_seviyesi !== "ZAMANINDA") {
+        wiKart.classList.remove("hidden");
+        wiListe.innerHTML = sonWhatIfOnerileri.map((o, idx) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3">
+            <div>
+              <div class="font-semibold">${o.aksiyon}</div>
+              <div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold mt-0.5">
+                -%${o.kazanc} puan düşüş (Yeni Tahmin: %${o.yeni_olasilik})
+              </div>
+            </div>
+            <button onclick="whatIfUygula(${idx})" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold transition cursor-pointer">
+              Simüle Et
+            </button>
+          </div>
+        `).join("");
+      } else {
+        wiKart.classList.add("hidden");
+      }
+
+      document.getElementById("xai-yontem-etiket").textContent = sonuc.xai_yontem || "";
       sonEtkenler = sonuc.etkenler;
-      document.getElementById("tum-xai-btn").classList.remove("hidden");
       document.getElementById("tum-xai-btn").textContent = tumXaiGoster
         ? "Sadece İlk 6 Özelliği Göster"
         : `Tüm ${sonEtkenler.length} Özelliği Göster`;
@@ -1160,15 +1698,11 @@
 
     function topluEsikKaydirildi(deger) {
       document.getElementById("toplu-esik-etiket").textContent = "%" + deger;
-      if (sonYuklenenHamCsv) {
-        csvMetniniGonder(sonYuklenenHamCsv);
-      }
+      if (sonYuklenenHamCsv) csvMetniniGonder(sonYuklenenHamCsv);
     }
 
     function topluAyarDegisti() {
-      if (sonYuklenenHamCsv) {
-        csvMetniniGonder(sonYuklenenHamCsv);
-      }
+      if (sonYuklenenHamCsv) csvMetniniGonder(sonYuklenenHamCsv);
     }
 
     async function csvMetniniGonder(metin) {
@@ -1189,24 +1723,22 @@
       document.getElementById("t-orta").textContent = data.ozet.orta_risk;
       document.getElementById("t-guvenli").textContent = data.ozet.zamaninda;
       document.getElementById("t-ort-olas").textContent = "%" + Number(data.ozet.ort_olasilik).toFixed(1);
-      document.getElementById("toplu-satir-bilgi").textContent = `(${data.onizleme.length} /${data.ozet.toplam} sipariş listeleniyor; 18 özelliğin tamamı indirilen CSV dosyasına yazılır)`;
+      document.getElementById("toplu-satir-bilgi").textContent = `(${data.onizleme.length} / ${data.ozet.toplam} sipariş listeleniyor; 18 özelliğin tamamı indirilen CSV dosyasına yazılır)`;
 
       topluDonutGuncelle(data.ozet.yuksek_risk, data.ozet.orta_risk, data.ozet.zamaninda);
 
-      const tbody = document.getElementById("toplu-tablo");
-      tbody.innerHTML = data.onizleme.map((s, i) => {
-        const renk = s.risk_seviyesi === "YÜKSEK RİSK" ? "text-rose-400" : s.risk_seviyesi === "ORTA RİSK" ? "text-amber-400" : "text-emerald-400";
-        const temizYuzde = Number(s["gecikme_olasiligi_%"]).toFixed(1);
+      document.getElementById("toplu-tablo").innerHTML = data.onizleme.map((s, i) => {
+        const renk = s.risk_seviyesi === "YÜKSEK RİSK" ? "text-rose-600 dark:text-rose-400" : s.risk_seviyesi === "ORTA RİSK" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400";
         const bolge = Number(s.farkli_eyalet) === 1 ? "Şehirler Arası" : "Şehir İçi";
         return `
-          <tr class="text-slate-300">
-            <td class="py-2.5 pr-3 font-medium text-white">${s.siparis_no || ('#' + (i + 1))}</td>
-            <td class="py-2.5 px-2">${s.mesafe_km ?? '-'}</td>
+          <tr>
+            <td class="py-2.5 pr-3 font-bold">${s.siparis_no || ('#' + (i + 1))}</td>
+            <td class="py-2.5 px-2">${s.mesafe_km ?? '-'} km</td>
             <td class="py-2.5 px-2">${s.urun_agirligi_g ?? '-'}</td>
             <td class="py-2.5 px-2">${bolge}</td>
             <td class="py-2.5 px-2">${s.toplam_fiyat ?? '-'}</td>
-            <td class="py-2.5 px-2">${s.tahmini_teslim_gun ?? '-'}</td>
-            <td class="py-2.5 px-2 font-bold text-white">%${temizYuzde}</td>
+            <td class="py-2.5 px-2">${s.tahmini_teslim_gun ?? '-'} gün</td>
+            <td class="py-2.5 px-2 font-bold">%${Number(s["gecikme_olasiligi_%"]).toFixed(1)}</td>
             <td class="py-2.5 pl-2 font-bold ${renk}">${s.risk_seviyesi}</td>
           </tr>`;
       }).join("");
@@ -1215,14 +1747,12 @@
     async function topluCsvAnalizEt() {
       const dosya = document.getElementById("csv-dosya").files[0];
       if (!dosya) return;
-      const metin = await dosya.text();
-      await csvMetniniGonder(metin);
+      await csvMetniniGonder(await dosya.text());
     }
 
     async function hazirOrnekCsvTestEt() {
       const res = await fetch("/api/ornek-csv");
-      const metin = await res.text();
-      await csvMetniniGonder(metin);
+      await csvMetniniGonder(await res.text());
     }
 
     function topluSonucIndir() {
@@ -1230,7 +1760,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "kargo_gecikme_analiz_sonuclari.csv";
+      a.download = "kargozeka_toplu_analiz.csv";
       a.click();
     }
 
@@ -1239,19 +1769,19 @@
       const kayitlar = await res.json();
       const tbody = document.getElementById("gecmis-tablo");
       if (!kayitlar.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">Henüz canlı tahmin yapılmadı.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-stone-400">Henüz canlı tahmin yapılmadı.</td></tr>';
         return;
       }
       tbody.innerHTML = kayitlar.map(k => {
-        const renk = k.risk_seviyesi === "YÜKSEK RİSK" ? "text-rose-400" : k.risk_seviyesi === "ORTA RİSK" ? "text-amber-400" : "text-emerald-400";
+        const renk = k.risk_seviyesi === "YÜKSEK RİSK" ? "text-rose-600 dark:text-rose-400" : k.risk_seviyesi === "ORTA RİSK" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400";
         return `
-          <tr class="text-slate-300">
+          <tr>
             <td class="py-2.5 pr-3">${k.zaman}</td>
-            <td class="py-2.5 px-2 text-xs text-sky-300">${k.model}</td>
+            <td class="py-2.5 px-2 text-xs font-semibold text-amber-700 dark:text-amber-400">${k.model}</td>
             <td class="py-2.5 px-2">${k.mesafe_km} km</td>
             <td class="py-2.5 px-2">${k.tahmini_teslim_gun} gün</td>
             <td class="py-2.5 px-2">${k.bolge}</td>
-            <td class="py-2.5 px-2 font-bold text-white">%${Number(k.gecikme_olasiligi).toFixed(1)}</td>
+            <td class="py-2.5 px-2 font-bold">%${Number(k.gecikme_olasiligi).toFixed(1)}</td>
             <td class="py-2.5 pl-2 font-bold ${renk}">${k.risk_seviyesi}</td>
           </tr>`;
       }).join("");

@@ -1,14 +1,16 @@
-"""KargoZeka AI - Çok Modelli, Açıklanabilir ve Akademik Lojistik Risk Platformu."""
+"""KargoZeka AI — FastAPI Sunucusu, TreeSHAP, What-If Simülatörü ve Yerel KargoBot Asistanı."""
 
 from datetime import datetime
 import io
 import json
+import math
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import joblib
 import pandas as pd
 import uvicorn
+import xgboost as xgb
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
@@ -18,7 +20,7 @@ DATA_DIR = Path("data")
 MODELS_DIR = Path("models")
 WEB_DIR = Path("web")
 
-app = FastAPI(title="KargoZeka AI - Lojistik Gecikme Tahmin Platformu")
+app = FastAPI(title="KargoZeka AI - Akıllı Lojistik Gecikme Tahmin Platformu")
 
 tum_modeller: Dict[str, Any] = joblib.load(MODELS_DIR / "tum_modeller.pkl")
 with open(MODELS_DIR / "metrikler.json", "r", encoding="utf-8") as f:
@@ -33,8 +35,8 @@ OZELLIK_ETIKETLERI: Dict[str, str] = {
     "mesafe_km": "Alıcı-Satıcı Mesafesi (km)",
     "gunluk_gerekli_hiz_km": "Günlük Gerekli Hız (km/gün)",
     "urun_sayisi": "Siparişteki Ürün Sayısı",
-    "toplam_fiyat": "Sipariş Tutarı (BRL)",
-    "kargo_ucreti": "Kargo Ücreti (BRL)",
+    "toplam_fiyat": "Sipariş Tutarı (Birim)",
+    "kargo_ucreti": "Kargo Ücreti (Birim)",
     "kargo_fiyat_orani": "Kargo / Fiyat Oranı",
     "km_basina_kargo": "Km Başına Kargo Maliyeti",
     "urun_agirligi_g": "Ürün Ağırlığı (g)",
@@ -73,11 +75,18 @@ class SiparisVerisi(BaseModel):
 
 
 class TopluCsvIstegi(BaseModel):
-    """Toplu CSV analizi için metin taşıyıcı şema."""
+    """Toplu CSV analizi için şema."""
 
     csv_icerik: str
     esik_degeri: float = 50.0
     model_adi: str = ""
+
+
+class AsistanIstegi(BaseModel):
+    """Yerel KargoBot AI asistanı soru şeması."""
+
+    mesaj: str
+    son_sonuc: Optional[Dict[str, Any]] = None
 
 
 def _aktif_model_al(model_adi: str) -> tuple[str, Any]:
@@ -150,17 +159,17 @@ def _gercek_senaryolari_ve_20_ornek_csv_olustur() -> tuple[Dict[str, Dict[str, A
         return en_iyi_idx, adaylar[en_iyi_idx]
 
     kullanilan: set[int] = set()
-    i_yuksek, s_yuksek = hedefe_en_yakin_sec(82.0, kullanilan)
+    i_yuksek, s_yuksek = hedefe_en_yakin_sec(80.0, kullanilan)
     kullanilan.add(i_yuksek)
-    i_orta, s_orta = hedefe_en_yakin_sec(41.0, kullanilan)
+    i_orta, s_orta = hedefe_en_yakin_sec(42.0, kullanilan)
     kullanilan.add(i_orta)
-    i_normal, s_normal = hedefe_en_yakin_sec(12.0, kullanilan)
+    i_normal, s_normal = hedefe_en_yakin_sec(14.0, kullanilan)
     kullanilan.add(i_normal)
 
     senaryolar = {"yuksek": s_yuksek, "orta": s_orta, "normal": s_normal}
 
     hedefler_20 = [
-        88.0, 82.0, 76.0, 71.0, 65.0, 58.0,
+        86.0, 80.0, 75.0, 70.0, 64.0, 58.0,
         47.0, 44.0, 41.0, 39.0, 36.0, 34.0,
         28.0, 24.0, 20.0, 17.0, 14.0, 11.0, 9.0, 6.0,
     ]
@@ -183,14 +192,45 @@ def _gercek_senaryolari_ve_20_ornek_csv_olustur() -> tuple[Dict[str, Dict[str, A
 DOGRULANMIS_SENARYOLAR, ORNEK_CSV_METNI = _gercek_senaryolari_ve_20_ornek_csv_olustur()
 
 
-def _aciklanabilir_ai_hesapla(
+def _shap_etki_hesapla(
     secili_model: Any,
     girdi: Dict[str, float],
     gercek_olasilik: float,
-) -> List[Dict[str, Any]]:
-    """18 özelliğin tamamı için gerçek model olasılık etkisini hesaplar."""
+) -> tuple[str, List[Dict[str, Any]]]:
+    """XGBoost modelleri için resmi TreeSHAP, diğer modeller için yerel etki analizi hesaplar."""
     sutunlar = metrik_raporu["ozellik_sutunlari"]
     istatistikler = metrik_raporu.get("ozellik_istatistikleri", {})
+
+    if hasattr(secili_model, "get_booster"):
+        df_tek = pd.DataFrame([girdi], columns=sutunlar)
+        booster = secili_model.get_booster()
+        dmat = (
+            xgb.DMatrix(df_tek)
+            if booster.feature_names
+            else xgb.DMatrix(df_tek.to_numpy(dtype=float))
+        )
+
+        contribs = booster.predict(dmat, pred_contribs=True)[0]
+        shap_degerleri = contribs[:-1]
+        baz_log_odds = float(contribs[-1])
+        baz_olas = 1.0 / (1.0 + math.exp(-baz_log_odds))
+
+        etkenler: List[Dict[str, Any]] = []
+        for sutun, sv in zip(sutunlar, shap_degerleri):
+            sv_f = float(sv)
+            tekil_olas = 1.0 / (1.0 + math.exp(-(baz_log_odds + sv_f)))
+            etki_puan = round((tekil_olas - baz_olas) * 100.0, 1)
+            temiz_ad = OZELLIK_ETIKETLERI.get(sutun, sutun)
+            etkenler.append({
+                "ozellik": f"{temiz_ad} (SHAP: {sv_f:+.3f})",
+                "temiz_ad": temiz_ad,
+                "deger": round(float(girdi[sutun]), 2),
+                "etki": etki_puan,
+                "shap": round(sv_f, 3),
+            })
+
+        etkenler.sort(key=lambda x: abs(x["etki"]), reverse=True)
+        return "Resmi TreeSHAP Katkı Analizi", etkenler
 
     degistirilmis_satirlar: List[Dict[str, float]] = []
     incelenen_sutunlar: List[str] = []
@@ -206,18 +246,67 @@ def _aciklanabilir_ai_hesapla(
     df_test = pd.DataFrame(degistirilmis_satirlar, columns=sutunlar)
     baz_olasiliklar = [float(p) * 100.0 for p in secili_model.predict_proba(df_test)[:, 1]]
 
-    etkenler: List[Dict[str, Any]] = []
+    etkenler = []
     for sutun, baz_olas in zip(incelenen_sutunlar, baz_olasiliklar):
         etki = round(float(gercek_olasilik - baz_olas), 1)
+        temiz_ad = OZELLIK_ETIKETLERI.get(sutun, sutun)
         etkenler.append({
-            "ozellik": OZELLIK_ETIKETLERI.get(sutun, sutun),
+            "ozellik": temiz_ad,
+            "temiz_ad": temiz_ad,
             "deger": round(float(girdi[sutun]), 2),
-            "ortalama": round(float(istatistikler[sutun]["mean"]), 2),
             "etki": etki,
         })
 
     etkenler.sort(key=lambda x: abs(x["etki"]), reverse=True)
-    return etkenler
+    return "Özellik Etki Analizi", etkenler
+
+
+def _what_if_onerileri_uret(
+    secili_model: Any,
+    ham_sozluk: Dict[str, Any],
+    mevcut_olasilik: float,
+) -> List[Dict[str, Any]]:
+    """Mevcut modelle 4 somut operasyon hamlesini anlık simüle edip risk düşüşünü hesaplar."""
+    sutunlar = metrik_raporu["ozellik_sutunlari"]
+    yeni_gun = min(int(ham_sozluk["tahmini_teslim_gun"]) + 6, 45)
+    yakin_mesafe = min(float(ham_sozluk["mesafe_km"]), 150.0)
+
+    senaryolar = [
+        (
+            f"Tahmini teslimat sözünü {yeni_gun} güne esnetmek (+6 gün)",
+            {"tahmini_teslim_gun": yeni_gun},
+        ),
+        (
+            "Ödeme onay süresini 1 saate çekmek (anında kredi kartı onayı)",
+            {"onay_suresi_saat": 1.0, "kredi_karti_mi": 1},
+        ),
+        (
+            "Satıcı kargo hazırlık limitini 2 güne indirmek",
+            {"kargoya_verme_limiti_gun": 2.0},
+        ),
+        (
+            "Bölgesel yerel depodan şehir içi (150 km) sevk etmek",
+            {"farkli_eyalet": 0, "mesafe_km": yakin_mesafe},
+        ),
+    ]
+
+    hazir_satirlar = [_girdi_hazirla({**ham_sozluk, **deg}) for _, deg in senaryolar]
+    df_sim = pd.DataFrame(hazir_satirlar, columns=sutunlar)
+    yeni_olasiliklar = [round(float(p) * 100.0, 1) for p in secili_model.predict_proba(df_sim)[:, 1]]
+
+    oneriler: List[Dict[str, Any]] = []
+    for (aciklama, degisiklik), yeni_olas in zip(senaryolar, yeni_olasiliklar):
+        kazanc = round(mevcut_olasilik - yeni_olas, 1)
+        if kazanc >= 1.5:
+            oneriler.append({
+                "aksiyon": aciklama,
+                "yeni_olasilik": yeni_olas,
+                "kazanc": kazanc,
+                "degisiklikler": degisiklik,
+            })
+
+    oneriler.sort(key=lambda x: x["kazanc"], reverse=True)
+    return oneriler[:3]
 
 
 def _ai_rapor_uret(
@@ -226,12 +315,12 @@ def _ai_rapor_uret(
     seviye: str,
     etkenler: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    """Yapılandırılmış Türkçe karar raporu ve akıcı sesli okuma metni üretir."""
+    """Yapılandırılmış Türkçe karar raporu ve akıcı sesli özet üretir."""
     artiran_ham = [e for e in etkenler if e["etki"] > 0.5][:3]
     azaltan_ham = [e for e in etkenler if e["etki"] < -0.5][:3]
 
-    artiranlar = [f"{e['ozellik']}: +{e['etki']} puan (Değer: {e['deger']})" for e in artiran_ham]
-    azaltanlar = [f"{e['ozellik']}: {e['etki']} puan (Değer: {e['deger']})" for e in azaltan_ham]
+    artiranlar = [f"{e['temiz_ad']}: +{e['etki']} puan" for e in artiran_ham]
+    azaltanlar = [f"{e['temiz_ad']}: {e['etki']} puan" for e in azaltan_ham]
 
     if seviye == "YÜKSEK RİSK":
         aksiyon = "Depo çıkış önceliği verin, ekspres taşıma hattına alın ve müşteriye proaktif teslimat bilgisi iletin."
@@ -240,13 +329,11 @@ def _ai_rapor_uret(
     else:
         aksiyon = "Standart sevkiyat planıyla güvenle devam edebilirsiniz, ek müdahale gerekmiyor."
 
-    ozet = f"{model_adi} bu sipariş için %{olasilik} gecikme olasılığı hesapladı ve '{seviye}' kararı verdi."
+    ozet = f"{model_adi} modeli bu sipariş için %{olasilik} gecikme olasılığı ile '{seviye}' kararı verdi."
 
-    ses_parcalari = [f"Analiz tamamlandı. Gecikme olasılığı yüzde {olasilik} olarak hesaplandı ve sonuç {seviye.lower()}."]
+    ses_parcalari = [f"Analiz tamamlandı. Gecikme riski yüzde {olasilik}, karar {seviye.lower()}."]
     if artiran_ham:
-        ses_parcalari.append(f"Riski en çok artıran etken {artiran_ham[0]['ozellik']}.")
-    if azaltan_ham:
-        ses_parcalari.append(f"Riski en çok düşüren etken {azaltan_ham[0]['ozellik']}.")
+        ses_parcalari.append(f"Riski en çok artıran etken {artiran_ham[0]['temiz_ad']}.")
     ses_parcalari.append(aksiyon)
 
     return {
@@ -267,15 +354,100 @@ def _risk_karari_ver(olasilik: float, esik: float) -> str:
     return "ZAMANINDA"
 
 
+def _asistan_yaniti_uret(mesaj: str, son_sonuc: Optional[Dict[str, Any]]) -> str:
+    """Ekrandaki canlı tahmin, SHAP verileri ve gerçek model metriklerine göre yanıt üretir."""
+    m = mesaj.lower().strip()
+    sampiyon = metrik_raporu["en_iyi_model"]
+    sampiyon_m = metrik_raporu["modeller"][sampiyon]
+    std_xgb = metrik_raporu["modeller"].get("XGBoost (Standart)", {})
+
+    if any(k in m for k in ["merhaba", "selam", "kimsin", "ne yaparsın", "naber"]):
+        return (
+            "Merhaba! Ben KargoBot. Ekranda analiz ettiğin kargonun neden riskli çıktığını, "
+            "SHAP etkenlerini, riski düşürme yollarını ve 5 modelin başarı skorlarını gerçek verilerle özetleyebilirim."
+        )
+
+    if any(k in m for k in ["neden", "sebep", "niye", "riskli", "etken", "açıkla", "acikla"]):
+        if not son_sonuc:
+            return (
+                "Henüz Canlı Tahmin sekmesinde bir sipariş analiz edilmedi. "
+                "Önce '2. Canlı Tahmin & SHAP' sekmesinden bir örnek seçip analiz butonuna bas, "
+                "ardından bana tekrar sor; SHAP değerleriyle tek tek açıklayayım."
+            )
+        artiran = son_sonuc.get("ai_rapor", {}).get("artiranlar", [])
+        azaltan = son_sonuc.get("ai_rapor", {}).get("azaltanlar", [])
+        art_metin = ", ".join(artiran) if artiran else "belirgin bir risk artırıcı etken yok"
+        aza_metin = ", ".join(azaltan) if azaltan else "belirgin bir risk azaltıcı etken yok"
+        return (
+            f"Son analizde {son_sonuc['model_adi']} modeli %{son_sonuc['gecikme_olasiligi']} olasılıkla "
+            f"{son_sonuc['risk_seviyesi']} kararı verdi. Riski en çok artıranlar: {art_metin}. "
+            f"Riski aşağı çekenler: {aza_metin}."
+        )
+
+    if any(k in m for k in ["düşür", "dusur", "öneri", "oneri", "çözüm", "cozum", "ne yapmalı", "what-if", "azalt"]):
+        if not son_sonuc:
+            return (
+                "Kargo riskini düşürmek için en etkili 3 hamle: teslimat sözünü gerçekçi tutmak, "
+                "ödeme onay süresini kısaltmak ve mümkünse aynı bölgedeki depodan sevk etmektir. "
+                "Canlı Tahmin yapınca siparişe özel sayısal reçeteyi de hesaplıyorum."
+            )
+        oneriler = son_sonuc.get("what_if", [])
+        if not oneriler:
+            return (
+                f"Bu sipariş zaten %{son_sonuc['gecikme_olasiligi']} ile düşük riskli görünüyor; "
+                "ekstra operasyonel müdahaleye gerek yok."
+            )
+        satirlar = [
+            f"- {o['aksiyon']} -> riski %{o['kazanc']} puan düşürüp %{o['yeni_olasilik']} seviyesine indirir."
+            for o in oneriler
+        ]
+        return "Bu sipariş için modelle simüle ettiğim en etkili iyileştirmeler:\n" + "\n".join(satirlar)
+
+    if any(k in m for k in ["shap", "ağaç", "xai", "açıklanabilir"]):
+        if son_sonuc and son_sonuc.get("etkenler"):
+            ilk3 = son_sonuc["etkenler"][:3]
+            liste = ", ".join(f"{e['temiz_ad']} ({e['etki']:+.1f} puan)" for e in ilk3)
+            return (
+                f"TreeSHAP, her özelliğin bu siparişin tahminine matematiksel katkısını hesaplar. "
+                f"Şu anki siparişte kararı en çok belirleyen 3 özellik: {liste}."
+            )
+        return (
+            "TreeSHAP, XGBoost karar ağaçlarının her bir özellik için olasılığı kaç puan yukarı "
+            "veya aşağı çektiğini hesaplayan resmi açıklanabilir yapay zeka yöntemidir."
+        )
+
+    if any(k in m for k in ["en iyi", "şampiyon", "sampiyon", "model", "ceza", "recall", "auc", "hangi"]):
+        std_rec = round(std_xgb.get("recall", 0.029) * 100, 1)
+        return (
+            f"Şampiyon modelimiz {sampiyon}. Test ROC-AUC skoru %{round(sampiyon_m['roc_auc']*100, 1)}, "
+            f"5-Katlı Çapraz Doğrulama ortalaması %{round(sampiyon_m['cv_auc_mean']*100, 1)}. "
+            f"Verideki gecikme oranı %{eda_ozeti['gecikme_orani']} olduğu için standart XGBoost gecikmelerin "
+            f"sadece %{std_rec}'unu yakalarken, gecikme cezası (scale_pos_weight) ile Recall %{round(sampiyon_m['recall']*100, 1)} seviyesine çıktı."
+        )
+
+    if any(k in m for k in ["veri", "tablo", "csv", "olist", "kaç sipariş", "özet", "ozet", "salladın"]):
+        return (
+            f"Sistemde 7 gerçek ilişkisel Olist CSV tablosu ortak anahtarlarla birleştirildi. "
+            f"Toplam {eda_ozeti['toplam_siparis']:,} gerçek sipariş ve 18 mühendislik özelliği var. "
+            f"Gecikme etiketi tahmini değil; gerçek teslim tarihinin söz verilen tarihi aşmasından (%{eda_ozeti['gecikme_orani']}) doğrudan hesaplandı."
+        )
+
+    return (
+        "Şu konularda yardımcı olabilirim: 'Bu sipariş neden riskli?', 'Riski nasıl düşürürüm?', "
+        "'En iyi model hangisi?', 'SHAP ne söylüyor?' veya 'Veri setini özetle'. "
+        "Alttaki hızlı butonlardan birine de tıklayabilirsin."
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 def ana_sayfa() -> str:
-    """6 sekmeli üst menülü kontrol panelini döndürür."""
+    """Varsayılan Karanlık Mod, Ayarlar menüsü ve KargoBot asistanlı paneli döndürür."""
     return (WEB_DIR / "index.html").read_text(encoding="utf-8")
 
 
 @app.get("/api/metrikler")
 def metrikleri_getir() -> Dict[str, Any]:
-    """Model metriklerini, ROC/Eşik eğrilerini ve Türkçe özellik etiketlerini döner."""
+    """Model metriklerini, 5-Fold CV sonuçlarını ve ROC eğrilerini döner."""
     yanit = dict(metrik_raporu)
     yanit["ozellik_etiketleri"] = OZELLIK_ETIKETLERI
     return yanit
@@ -306,17 +478,26 @@ def gecmisi_temizle() -> Dict[str, str]:
     return {"durum": "temizlendi"}
 
 
+@app.post("/api/asistan")
+def asistana_sor(istek: AsistanIstegi) -> Dict[str, str]:
+    """Yerel KargoBot asistanından canlı veri ve SHAP destekli cevap döner."""
+    return {"cevap": _asistan_yaniti_uret(istek.mesaj, istek.son_sonuc)}
+
+
 @app.post("/api/tahmin")
 def tahmin_yap(veri: SiparisVerisi) -> Dict[str, Any]:
-    """Seçili modelle + 5 modelin anlık kıyaslamasıyla tahmin ve 18 özelliklik XAI üretir."""
+    """Tek bir sipariş için 5 modeli kıyaslar, TreeSHAP ve What-If reçetesini üretir."""
     secili_ad, secili_model = _aktif_model_al(veri.model_adi)
     sutunlar = metrik_raporu["ozellik_sutunlari"]
-    girdi = _girdi_hazirla(veri.model_dump())
+    ham_sozluk = veri.model_dump()
+    girdi = _girdi_hazirla(ham_sozluk)
 
     df_girdi = pd.DataFrame([girdi], columns=sutunlar)
     olasilik = round(float(secili_model.predict_proba(df_girdi)[0][1]) * 100.0, 1)
     seviye = _risk_karari_ver(olasilik, veri.esik_degeri)
-    etkenler = _aciklanabilir_ai_hesapla(secili_model, girdi, olasilik)
+
+    xai_yontem, etkenler = _shap_etki_hesapla(secili_model, girdi, olasilik)
+    what_if = _what_if_onerileri_uret(secili_model, ham_sozluk, olasilik)
     ai_rapor = _ai_rapor_uret(secili_ad, olasilik, seviye, etkenler)
 
     tum_kiyas = [
@@ -332,7 +513,6 @@ def tahmin_yap(veri: SiparisVerisi) -> Dict[str, Any]:
         "zaman": datetime.now().strftime("%H:%M:%S"),
         "model": secili_ad,
         "mesafe_km": veri.mesafe_km,
-        "toplam_fiyat": veri.toplam_fiyat,
         "tahmini_teslim_gun": veri.tahmini_teslim_gun,
         "bolge": "Şehirler Arası" if veri.farkli_eyalet == 1 else "Şehir İçi",
         "gecikme_olasiligi": olasilik,
@@ -343,16 +523,28 @@ def tahmin_yap(veri: SiparisVerisi) -> Dict[str, Any]:
         "model_adi": secili_ad,
         "gecikme_olasiligi": olasilik,
         "risk_seviyesi": seviye,
+        "girdi_ozet": {
+            "mesafe_km": veri.mesafe_km,
+            "tahmini_teslim_gun": veri.tahmini_teslim_gun,
+            "bolge": "Şehirler Arası" if veri.farkli_eyalet == 1 else "Şehir İçi",
+            "toplam_fiyat": veri.toplam_fiyat,
+            "kargo_ucreti": veri.kargo_ucreti,
+            "urun_agirligi_g": veri.urun_agirligi_g,
+            "gunluk_hiz": round(girdi["gunluk_gerekli_hiz_km"], 1),
+            "desi": round(girdi["desi_agirlik"], 2),
+        },
         "ai_rapor": ai_rapor,
+        "what_if": what_if,
         "tum_model_kiyas": tum_kiyas,
         "esik_degeri": veri.esik_degeri,
+        "xai_yontem": xai_yontem,
         "etkenler": etkenler,
     }
 
 
 @app.post("/api/toplu-tahmin")
 def toplu_tahmin_yap(istek: TopluCsvIstegi) -> Dict[str, Any]:
-    """Yüklenen veya hazır CSV verisini seçili model ve eşik değeriyle toplu analiz eder."""
+    """Toplu CSV siparişlerini seçili model ve eşik değeriyle analiz eder."""
     secili_ad, secili_model = _aktif_model_al(istek.model_adi)
     df_ham = pd.read_csv(io.StringIO(istek.csv_icerik))
     sutunlar = metrik_raporu["ozellik_sutunlari"]

@@ -138,7 +138,9 @@ def veriyi_temizle_ve_hazirla(
     onay = pd.to_datetime(veri["order_approved_at"]).fillna(satin_alma)
     teslim = pd.to_datetime(veri["order_delivered_customer_date"])
     tahmini = pd.to_datetime(veri["order_estimated_delivery_date"])
-    kargo_limit = pd.to_datetime(veri["shipping_limit_date"]).fillna(satin_alma + pd.Timedelta(days=5))
+    kargo_limit = pd.to_datetime(veri["shipping_limit_date"]).fillna(
+        satin_alma + pd.Timedelta(days=5)
+    )
 
     y = (teslim > tahmini).astype(int)
 
@@ -156,14 +158,20 @@ def veriyi_temizle_ve_hazirla(
     hacim_serisi = hacim_serisi.fillna(hacim_serisi.median())
 
     tahmini_gun = np.clip((tahmini - satin_alma).dt.days, 1, 120)
-    kargo_limit_gun = np.clip((kargo_limit - satin_alma).dt.total_seconds() / 86400.0, 1.0, 60.0)
-    onay_saat = np.clip((onay - satin_alma).dt.total_seconds() / 3600.0, 0.0, 240.0)
+    kargo_limit_gun = np.clip(
+        (kargo_limit - satin_alma).dt.total_seconds() / 86400.0, 1.0, 60.0
+    )
+    onay_saat = np.clip(
+        (onay - satin_alma).dt.total_seconds() / 3600.0, 0.0, 240.0
+    )
 
     kargo_fiyat_orani = veri["kargo_ucreti"] / np.maximum(veri["toplam_fiyat"], 1.0)
     km_basina_kargo = veri["kargo_ucreti"] / np.maximum(mesafe_serisi, 1.0)
     gunluk_gerekli_hiz = mesafe_serisi / np.maximum(tahmini_gun, 1.0)
     desi_agirlik = hacim_serisi / 3000.0
-    kredi_karti_mi = (veri["odeme_tipi"].fillna("credit_card") == "credit_card").astype(int)
+    kredi_karti_mi = (
+        veri["odeme_tipi"].fillna("credit_card") == "credit_card"
+    ).astype(int)
 
     ozellikler = pd.DataFrame({
         "mesafe_km": mesafe_serisi,
@@ -190,7 +198,6 @@ def veriyi_temizle_ve_hazirla(
         if ozellikler[sutun].isna().any():
             ozellikler[sutun] = ozellikler[sutun].fillna(ozellikler[sutun].median())
 
-    # EDA grafikleri için özet istatistikler
     gecikme_df = pd.DataFrame({
         "ay": satin_alma.dt.month,
         "eyalet": veri["customer_state"].fillna("Bilinmiyor"),
