@@ -1,11 +1,13 @@
-"""KargoZeka AI — FastAPI Sunucusu, TreeSHAP, What-If Simülatörü ve Yerel KargoBot Asistanı."""
+"""KargoZeka AI — FastAPI Sunucusu, TreeSHAP, What-If ve Yedekli Groq/Grok KargoBot."""
 
 from datetime import datetime
 import io
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import urllib.request
 
 import joblib
 import pandas as pd
@@ -19,6 +21,25 @@ from pydantic import BaseModel
 DATA_DIR = Path("data")
 MODELS_DIR = Path("models")
 WEB_DIR = Path("web")
+
+
+def _env_yukle() -> None:
+    """Proje kökündeki .env dosyasından API anahtarlarını ek paket gerekmeden okur."""
+    env_dosya = Path(".env")
+    if not env_dosya.exists():
+        return
+    for satir in env_dosya.read_text(encoding="utf-8").splitlines():
+        temiz = satir.strip()
+        if not temiz or temiz.startswith("#") or "=" not in temiz:
+            continue
+        anahtar, deger = temiz.split("=", 1)
+        anahtar = anahtar.strip()
+        deger = deger.strip().strip('"').strip("'")
+        if anahtar and deger and anahtar not in os.environ:
+            os.environ[anahtar] = deger
+
+
+_env_yukle()
 
 app = FastAPI(title="KargoZeka AI - Akıllı Lojistik Gecikme Tahmin Platformu")
 
@@ -83,7 +104,7 @@ class TopluCsvIstegi(BaseModel):
 
 
 class AsistanIstegi(BaseModel):
-    """Yerel KargoBot AI asistanı soru şeması."""
+    """KargoBot AI asistanı soru şeması."""
 
     mesaj: str
     son_sonuc: Optional[Dict[str, Any]] = None
@@ -159,19 +180,19 @@ def _gercek_senaryolari_ve_20_ornek_csv_olustur() -> tuple[Dict[str, Dict[str, A
         return en_iyi_idx, adaylar[en_iyi_idx]
 
     kullanilan: set[int] = set()
-    i_yuksek, s_yuksek = hedefe_en_yakin_sec(80.0, kullanilan)
+    i_yuksek, s_yuksek = hedefe_en_yakin_sec(75.0, kullanilan)
     kullanilan.add(i_yuksek)
-    i_orta, s_orta = hedefe_en_yakin_sec(42.0, kullanilan)
+    i_orta, s_orta = hedefe_en_yakin_sec(40.0, kullanilan)
     kullanilan.add(i_orta)
-    i_normal, s_normal = hedefe_en_yakin_sec(14.0, kullanilan)
+    i_normal, s_normal = hedefe_en_yakin_sec(12.0, kullanilan)
     kullanilan.add(i_normal)
 
     senaryolar = {"yuksek": s_yuksek, "orta": s_orta, "normal": s_normal}
 
     hedefler_20 = [
-        86.0, 80.0, 75.0, 70.0, 64.0, 58.0,
-        47.0, 44.0, 41.0, 39.0, 36.0, 34.0,
-        28.0, 24.0, 20.0, 17.0, 14.0, 11.0, 9.0, 6.0,
+        82.0, 76.0, 70.0, 65.0, 60.0, 54.0,
+        46.0, 42.0, 39.0, 36.0, 34.0, 32.0,
+        26.0, 22.0, 18.0, 15.0, 12.0, 9.0, 7.0, 5.0,
     ]
     csv_satirlari: List[Dict[str, Any]] = []
     csv_kullanilan: set[int] = set()
@@ -353,9 +374,107 @@ def _risk_karari_ver(olasilik: float, esik: float) -> str:
         return "ORTA RİSK"
     return "ZAMANINDA"
 
+def _llm_api_yaniti_dene(mesaj: str, son_sonuc: Optional[Dict[str, Any]]) -> Optional[str]:
+    """GROQ_API_KEY veya GROK_API_KEY tanımlıysa aktif modeli otomatik bulup canlı yanıt alır."""
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    grok_key = os.getenv("GROK_API_KEY", "").strip() or os.getenv("XAI_API_KEY", "").strip()
 
-def _asistan_yaniti_uret(mesaj: str, son_sonuc: Optional[Dict[str, Any]]) -> str:
-    """Ekrandaki canlı tahmin, SHAP verileri ve gerçek model metriklerine göre yanıt üretir."""
+    if groq_key:
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        api_key = groq_key
+        onbellek_model = getattr(_llm_api_yaniti_dene, "aktif_model", None)
+        if onbellek_model:
+            model_adaylari = [onbellek_model]
+        else:
+            model_adaylari = []
+            try:
+                m_istek = urllib.request.Request(
+                    "https://api.groq.com/openai/v1/models",
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "User-Agent": "Mozilla/5.0",
+                    },
+                    method="GET",
+                )
+                with urllib.request.urlopen(m_istek, timeout=6) as m_yanit:
+                    m_veri = json.loads(m_yanit.read().decode("utf-8"))
+                yasakli = ("whisper", "tts", "guard", "playai", "orpheus", "embed", "audio", "safeguard", "allam")
+                adaylar = [
+                    m["id"]
+                    for m in m_veri.get("data", [])
+                    if m.get("id") and not any(y in m["id"].lower() for y in yasakli)
+                ]
+                adaylar.sort(
+                    key=lambda mid: (
+                        0 if "llama" in mid.lower() else 1 if "qwen" in mid.lower() else 2 if "gpt" in mid.lower() else 3 if "gemma" in mid.lower() else 4,
+                        0 if any(k in mid.lower() for k in ("70b", "versatile", "instant", "instruct")) else 1,
+                        mid,
+                    )
+                )
+                model_adaylari = adaylar[:5]
+            except Exception as exc:
+                print(f"[KargoBot] Model listesi alınamadı: {exc}")
+                model_adaylari = ["llama-3.1-8b-instant"]
+    elif grok_key:
+        url = "https://api.x.ai/v1/chat/completions"
+        api_key = grok_key
+        model_adaylari = ["grok-2-latest"]
+    else:
+        return None
+
+    sampiyon = metrik_raporu["en_iyi_model"]
+    sm = metrik_raporu["modeller"][sampiyon]
+    baglam = (
+        f"Sen KargoZeka AI platformunun Türkçe lojistik asistanı KargoBot'sun. Kısa, net ve teknik olarak doğru cevap ver. "
+        f"Veri seti: 7 ilişkisel Olist CSV, {eda_ozeti['toplam_siparis']} sipariş, 18 özellik, gerçek gecikme oranı %{eda_ozeti['gecikme_orani']}. "
+        f"Şampiyon model: {sampiyon} (ROC-AUC: %{round(sm['roc_auc']*100,1)}, Recall: %{round(sm['recall']*100,1)}, "
+        f"Precision: %{round(sm['precision']*100,1)}, F1: %{round(sm['f1_score']*100,1)}). "
+    )
+    if son_sonuc:
+        ilk3 = ", ".join(f"{e['temiz_ad']} ({e['etki']:+.1f} puan)" for e in son_sonuc.get("etkenler", [])[:3])
+        baglam += (
+            f"Kullanıcının ekrandaki son tahmini: Model={son_sonuc['model_adi']}, "
+            f"Olasılık=%{son_sonuc['gecikme_olasiligi']}, Karar={son_sonuc['risk_seviyesi']}, "
+            f"En etkili SHAP özellikleri: {ilk3}."
+        )
+
+    for model_id in model_adaylari:
+        govde = json.dumps({
+            "model": model_id,
+            "messages": [
+                {"role": "system", "content": baglam},
+                {"role": "user", "content": mesaj},
+            ],
+            "temperature": 0.4,
+            "max_tokens": 280,
+        }).encode("utf-8")
+
+        istek = urllib.request.Request(
+            url,
+            data=govde,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": "Mozilla/5.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(istek, timeout=8) as yanit:
+                veri = json.loads(yanit.read().decode("utf-8"))
+                cevap = veri["choices"][0]["message"]["content"].strip()
+                if groq_key and getattr(_llm_api_yaniti_dene, "aktif_model", None) != model_id:
+                    setattr(_llm_api_yaniti_dene, "aktif_model", model_id)
+                    print(f"[KargoBot] Canlı Groq modeli bağlandı: {model_id}")
+                return cevap
+        except Exception as exc:
+            print(f"[KargoBot] {model_id} denemesi başarısız: {exc}")
+            continue
+
+    return None
+
+def _yerel_asistan_yaniti_uret(mesaj: str, son_sonuc: Optional[Dict[str, Any]]) -> str:
+    """API yoksa veya internet kesilirse yerel verilerle kesin çalışan yedek asistan."""
     m = mesaj.lower().strip()
     sampiyon = metrik_raporu["en_iyi_model"]
     sampiyon_m = metrik_raporu["modeller"][sampiyon]
@@ -388,8 +507,7 @@ def _asistan_yaniti_uret(mesaj: str, son_sonuc: Optional[Dict[str, Any]]) -> str
         if not son_sonuc:
             return (
                 "Kargo riskini düşürmek için en etkili 3 hamle: teslimat sözünü gerçekçi tutmak, "
-                "ödeme onay süresini kısaltmak ve mümkünse aynı bölgedeki depodan sevk etmektir. "
-                "Canlı Tahmin yapınca siparişe özel sayısal reçeteyi de hesaplıyorum."
+                "ödeme onay süresini kısaltmak ve mümkünse aynı bölgedeki depodan sevk etmektir."
             )
         oneriler = son_sonuc.get("what_if", [])
         if not oneriler:
@@ -419,23 +537,22 @@ def _asistan_yaniti_uret(mesaj: str, son_sonuc: Optional[Dict[str, Any]]) -> str
     if any(k in m for k in ["en iyi", "şampiyon", "sampiyon", "model", "ceza", "recall", "auc", "hangi"]):
         std_rec = round(std_xgb.get("recall", 0.029) * 100, 1)
         return (
-            f"Şampiyon modelimiz {sampiyon}. Test ROC-AUC skoru %{round(sampiyon_m['roc_auc']*100, 1)}, "
-            f"5-Katlı Çapraz Doğrulama ortalaması %{round(sampiyon_m['cv_auc_mean']*100, 1)}. "
-            f"Verideki gecikme oranı %{eda_ozeti['gecikme_orani']} olduğu için standart XGBoost gecikmelerin "
-            f"sadece %{std_rec}'unu yakalarken, gecikme cezası (scale_pos_weight) ile Recall %{round(sampiyon_m['recall']*100, 1)} seviyesine çıktı."
+            f"Şampiyon modelimiz {sampiyon}. Hiperparametre optimizasyonuyla Test ROC-AUC skoru %{round(sampiyon_m['roc_auc']*100, 1)}, "
+            f"5-Fold CV ortalaması %{round(sampiyon_m['cv_auc_mean']*100, 1)}. "
+            f"Standart XGBoost gecikmelerin sadece %{std_rec}'unu yakalarken, dengeli gecikme cezası ile "
+            f"Recall %{round(sampiyon_m['recall']*100, 1)} ve F1 %{round(sampiyon_m['f1_score']*100, 1)} seviyesine çıktı."
         )
 
-    if any(k in m for k in ["veri", "tablo", "csv", "olist", "kaç sipariş", "özet", "ozet", "salladın"]):
+    if any(k in m for k in ["veri", "tablo", "csv", "olist", "kaç sipariş", "özet", "ozet"]):
         return (
             f"Sistemde 7 gerçek ilişkisel Olist CSV tablosu ortak anahtarlarla birleştirildi. "
             f"Toplam {eda_ozeti['toplam_siparis']:,} gerçek sipariş ve 18 mühendislik özelliği var. "
-            f"Gecikme etiketi tahmini değil; gerçek teslim tarihinin söz verilen tarihi aşmasından (%{eda_ozeti['gecikme_orani']}) doğrudan hesaplandı."
+            f"Gerçek gecikme oranı %{eda_ozeti['gecikme_orani']}."
         )
 
     return (
         "Şu konularda yardımcı olabilirim: 'Bu sipariş neden riskli?', 'Riski nasıl düşürürüm?', "
-        "'En iyi model hangisi?', 'SHAP ne söylüyor?' veya 'Veri setini özetle'. "
-        "Alttaki hızlı butonlardan birine de tıklayabilirsin."
+        "'En iyi model hangisi?', 'SHAP ne söylüyor?' veya 'Veri setini özetle'."
     )
 
 
@@ -480,8 +597,11 @@ def gecmisi_temizle() -> Dict[str, str]:
 
 @app.post("/api/asistan")
 def asistana_sor(istek: AsistanIstegi) -> Dict[str, str]:
-    """Yerel KargoBot asistanından canlı veri ve SHAP destekli cevap döner."""
-    return {"cevap": _asistan_yaniti_uret(istek.mesaj, istek.son_sonuc)}
+    """Önce canlı Groq/Grok API'yi dener, anahtar yoksa veya hata olursa yerel KargoBot'a düşer."""
+    canli_cevap = _llm_api_yaniti_dene(istek.mesaj, istek.son_sonuc)
+    if canli_cevap:
+        return {"cevap": canli_cevap}
+    return {"cevap": _yerel_asistan_yaniti_uret(istek.mesaj, istek.son_sonuc)}
 
 
 @app.post("/api/tahmin")

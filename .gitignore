@@ -6,3 +6,4 @@ data/olist_*.csv
 data/product_category_name_translation.csv
 models/*.pkl
 .vscode/
+.env

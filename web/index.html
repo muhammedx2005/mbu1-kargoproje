@@ -102,22 +102,22 @@
       <!-- Tek Satır Sekme Menüsü -->
       <nav class="flex items-center gap-1 flex-nowrap overflow-x-auto py-1">
         <button onclick="sekmeAc('genel')" id="nav-genel" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white shadow-sm transition cursor-pointer">
-          1. Genel Bakış
+1. Genel Bakış
         </button>
         <button onclick="sekmeAc('tahmin')" id="nav-tahmin" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
-          2. Canlı Tahmin & SHAP
+2. Canlı Tahmin & SHAP
         </button>
         <button onclick="sekmeAc('toplu')" id="nav-toplu" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
-          3. Toplu CSV
+3. Toplu CSV
         </button>
         <button onclick="sekmeAc('modeller')" id="nav-modeller" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
-          4. Modeller & ROC
+4. Modeller & ROC
         </button>
         <button onclick="sekmeAc('gecmis')" id="nav-gecmis" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
-          5. Geçmiş
+5. Geçmiş
         </button>
         <button onclick="sekmeAc('akademik')" id="nav-akademik" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
-          6. Akademik
+6. Akademik
         </button>
       </nav>
 
@@ -835,7 +835,7 @@
             Gerçek kayıtlarda gecikme oranı <strong>%8.11</strong> olduğu için standart modeller çoğunluk sınıfını (zamanında) ezberleyip gecikmelerin neredeyse tamamını kaçırır.
           </p>
           <p class="text-xs text-stone-500 dark:text-zinc-400 leading-relaxed">
-            Şampiyon <strong>XGBoost (Gecikme Cezalı)</strong> modeline dengesiz sınıf ağırlığı (<code>scale_pos_weight ≈ 11.33</code>) verilerek geciken kargoları yakalama oranı (Recall) <strong>%2.9'dan %64.0'a</strong> çıkarılmış; ayrıca <strong>5-Katlı Çapraz Doğrulama</strong> ve <strong>TreeSHAP</strong> ile sonuçlar doğrulanmıştır.
+            Şampiyon <strong>XGBoost (Gecikme Cezalı)</strong> modeli <strong>RandomizedSearchCV</strong> hiperparametre optimizasyonu ve dengeli sınıf ağırlığı (<code>scale_pos_weight: 4.0–5.0</code>) ile eğitilerek geciken kargoları yakalama oranı (Recall) <strong>%2.9'dan %35.5'e</strong>, F1-Score ise <strong>%5.5'ten %32.4'e</strong> yükseltilmiş; ayrıca <strong>5-Katlı Çapraz Doğrulama</strong> ve <strong>TreeSHAP</strong> ile sonuçlar doğrulanmıştır.
           </p>
         </div>
 
@@ -878,7 +878,7 @@
           </div>
           <div>
             <div class="font-extrabold text-xs leading-none">KargoBot AI Asistanı</div>
-            <div class="text-[10px] text-white/85 mt-1">Yerel • Canlı Tahmin & SHAP Destekli</div>
+            <div class="text-[10px] text-white/85 mt-1">Canlı AI • Tahmin & SHAP Destekli</div>
           </div>
         </div>
         <button onclick="botPencereDegistir()" type="button" class="w-7 h-7 rounded-lg bg-black/20 hover:bg-black/35 text-xs font-bold cursor-pointer">

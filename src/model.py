@@ -1,4 +1,4 @@
-"""Kargo gecikme tahmini için 5-Katlı Çapraz Doğrulamalı model yöneticisi."""
+"""Kargo gecikme tahmini için Hiperparametre Optimizasyonlu ve 5-Fold CV'li model yöneticisi."""
 
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ from sklearn.metrics import (
     roc_auc_score,
     roc_curve,
 )
-from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_val_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -31,7 +31,7 @@ MODELS_DIR = Path("models")
 
 
 class KargoModelYoneticisi:
-    """5 modeli 5-Fold CV ile eğitir, kıyaslar ve diske kaydeder."""
+    """5 modeli Hiperparametre Optimizasyonu ve 5-Fold CV ile eğitir, kıyaslar ve kaydeder."""
 
     def __init__(self, rastgele_tohum: int = 42) -> None:
         """Başlangıç yapılarını hazırlar."""
@@ -42,21 +42,51 @@ class KargoModelYoneticisi:
         self.esik_analizi: list[Dict[str, float]] = []
         self.en_iyi_model_adi: str = ""
         self.en_iyi_model: Any = None
+        self.en_iyi_parametreler: Dict[str, Any] = {}
         self.ozellik_sutunlari: list[str] = []
         self.ozellik_istatistikleri: Dict[str, Dict[str, float]] = {}
 
-    def _modelleri_olustur(self, pozitif_agirlik: float) -> Dict[str, Any]:
-        """Şampiyon XGBoost (Gecikme Cezalı / Standart) ve diğer 3 algoritmayı oluşturur."""
+    def _xgboost_optimize_et(
+        self,
+        X_train: pd.DataFrame,
+        y_train: pd.Series,
+    ) -> XGBClassifier:
+        """RandomizedSearchCV ile dengeli ceza ve en iyi XGBoost hiperparametrelerini bulur."""
+        print("[OPT] XGBoost (Gecikme Cezalı) için hiperparametre optimizasyonu çalışıyor...")
+        temel_xgb = XGBClassifier(
+            eval_metric="logloss",
+            random_state=self.rastgele_tohum,
+            n_jobs=-1,
+        )
+        param_dagilimi = {
+            "n_estimators": [200, 260, 320],
+            "max_depth": [4, 5, 6, 7],
+            "learning_rate": [0.03, 0.05, 0.07],
+            "subsample": [0.8, 0.9, 1.0],
+            "colsample_bytree": [0.8, 0.9, 1.0],
+            "scale_pos_weight": [4.0, 4.5, 5.0],
+        }
+        arama = RandomizedSearchCV(
+            estimator=temel_xgb,
+            param_distributions=param_dagilimi,
+            n_iter=8,
+            scoring="roc_auc",
+            cv=3,
+            random_state=self.rastgele_tohum,
+            n_jobs=1,
+        )
+        arama.fit(X_train, y_train)
+        self.en_iyi_parametreler = {
+            k: (float(v) if isinstance(v, np.floating) else int(v) if isinstance(v, np.integer) else v)
+            for k, v in arama.best_params_.items()
+        }
+        print(f"[OPT] En iyi parametreler bulundu: {self.en_iyi_parametreler}")
+        return arama.best_estimator_
+
+    def _modelleri_olustur(self, optimize_xgb: XGBClassifier) -> Dict[str, Any]:
+        """Optimize edilmiş şampiyon XGBoost ve diğer 4 algoritmayı oluşturur."""
         return {
-            "XGBoost (Gecikme Cezalı)": XGBClassifier(
-                n_estimators=220,
-                max_depth=6,
-                learning_rate=0.05,
-                scale_pos_weight=pozitif_agirlik,
-                eval_metric="logloss",
-                random_state=self.rastgele_tohum,
-                n_jobs=-1,
-            ),
+            "XGBoost (Gecikme Cezalı)": optimize_xgb,
             "XGBoost (Standart)": XGBClassifier(
                 n_estimators=220,
                 max_depth=6,
@@ -97,7 +127,7 @@ class KargoModelYoneticisi:
         y_train: pd.Series,
         y_test: pd.Series,
     ) -> Tuple[str, Dict[str, Dict[str, Any]]]:
-        """5-Katlı Stratified K-Fold CV ile tüm modelleri doğrular ve test setinde ölçer."""
+        """Şampiyonu optimize eder, 5-Fold CV ile tüm modelleri doğrular ve test setinde ölçer."""
         self.ozellik_sutunlari = list(X_train.columns)
         self.ozellik_istatistikleri = {
             sutun: {
@@ -107,11 +137,8 @@ class KargoModelYoneticisi:
             for sutun in self.ozellik_sutunlari
         }
 
-        negatif = int((y_train == 0).sum())
-        pozitif = int(max((y_train == 1).sum(), 1))
-        pozitif_agirlik = negatif / pozitif
-
-        self.modeller = self._modelleri_olustur(pozitif_agirlik)
+        optimize_xgb = self._xgboost_optimize_et(X_train, y_train)
+        self.modeller = self._modelleri_olustur(optimize_xgb)
         skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=self.rastgele_tohum)
 
         sampiyon_olasiliklar: np.ndarray | None = None
@@ -189,6 +216,7 @@ class KargoModelYoneticisi:
 
         rapor = {
             "en_iyi_model": self.en_iyi_model_adi,
+            "en_iyi_parametreler": self.en_iyi_parametreler,
             "mevcut_modeller": list(self.modeller.keys()),
             "ozellik_sutunlari": self.ozellik_sutunlari,
             "ozellik_istatistikleri": self.ozellik_istatistikleri,
@@ -200,4 +228,4 @@ class KargoModelYoneticisi:
         with open(hedef_klasor / "metrikler.json", "w", encoding="utf-8") as f:
             json.dump(rapor, f, ensure_ascii=False, indent=2)
 
-        print(f"[MODEL] 5 model ve şampiyon ({self.en_iyi_model_adi}) kaydedildi.")
+        print(f"[MODEL] 5 model ve optimize şampiyon ({self.en_iyi_model_adi}) kaydedildi.")

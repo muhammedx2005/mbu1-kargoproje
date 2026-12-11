@@ -1,19 +1,30 @@
 # KargoZeka AI — E-Ticaret Kargo Gecikme Tahmin ve Karar Destek Sistemi
 
-**KargoZeka AI**, 7 ayrı gerçek ilişkisel e-ticaret veri tablosunu (Kaggle Olist Brazilian E-Commerce) birleştirerek siparişlerin teslimat gecikme riskini henüz kargo çıkmadan tahmin eden uçtan uca bir makine öğrenmesi ve web uygulamasıdır.
+**KargoZeka AI**, 7 ayrı gerçek ilişkisel e-ticaret veri tablosunu (Kaggle Olist Brazilian E-Commerce) birleştirerek siparişlerin teslimat gecikme riskini henüz kargo çıkmadan tahmin eden, açıklanabilir yapay zekâ (TreeSHAP), What-If simülasyonu ve canlı LLM destekli asistan içeren uçtan uca bir makine öğrenmesi web platformudur.
 
 ## Öne Çıkan Özellikler
 
-* **7 İlişkisel Veri Seti Birleştirme:** `orders`, `order_items`, `products`, `order_payments`, `customers`, `sellers` ve `geolocation` tabloları ortak anahtarlarla birleştirilerek **96.470 gerçek sipariş** işlenir.
-* **18 Mühendislik Özelliği (Feature Engineering):** Enlem-boylam üzerinden **Haversine kuş uçuşu mesafe (km)**, günlük gerekli hız (km/gün), lojistik desi ağırlığı, km başına kargo maliyeti, ödeme türü ve satıcı hazırlık limiti gibi özellikler türetilir.
-* **Dengesiz Veri Çözümü & 5-Katlı Çapraz Doğrulama:** %8.11 gecikme oranına sahip dengesiz veride maliyet duyarlı öğrenme (`scale_pos_weight` ve `class_weight="balanced"`) uygulanır; 5 model **Stratified 5-Fold Cross Validation** ve **%80/%20 Stratified Test** ayrımıyla doğrulanır.
-* **6 Sekmeli FastAPI Web Kontrol Paneli:**
+- **7 İlişkisel Veri Seti Birleştirme:** `orders`, `order_items`, `products`, `order_payments`, `customers`, `sellers` ve `geolocation` tabloları ortak anahtarlarla birleştirilerek **96.470 gerçek sipariş** işlenir.
+- **18 Mühendislik Özelliği (Feature Engineering):** Enlem-boylam üzerinden **Haversine kuş uçuşu mesafe (km)**, günlük gerekli hız (km/gün), lojistik desi ağırlığı, km başına kargo maliyeti, ödeme türü ve satıcı hazırlık limiti gibi özellikler türetilir.
+- **Hiperparametre Optimizasyonu, Dengesiz Veri Çözümü & 5-Fold CV:** %8.11 gecikme oranına sahip dengesiz veride şampiyon XGBoost modeli `RandomizedSearchCV` ve dengeli gecikme cezası (`scale_pos_weight`) ile optimize edilir; 5 algoritma **Stratified 5-Fold Cross Validation** ve **%80/%20 Stratified Test** ayrımıyla doğrulanır.
+- **Yedekli Groq LLM Destekli KargoBot AI Asistanı:** `.env` üzerinden bağlanan canlı Groq API ile ekrandaki tahmin, SHAP etkenleri ve model metrikleri hakkında doğal Türkçe soru-cevap sunar; internet veya API anahtarı olmadığında otomatik olarak yerel yedek (fallback) asistana geçer.
+- **6 Sekmeli FastAPI Web Kontrol Paneli:**
   1. **Genel Bakış & EDA:** Aylık, eyalet, mesafe ve ödeme türü bazlı gerçek gecikme analizleri.
-  2. **Canlı Tahmin & XAI:** Yarım daire risk göstergesi, 5 modelin anlık kıyaslaması, 18 özelliklik etki analizi ve sesli özet.
+  2. **Canlı Tahmin, TreeSHAP & What-If:** Yarım daire risk göstergesi, canlı rota akışı, 5 modelin anlık kıyaslaması, resmi **TreeSHAP** etki analizi, **What-If risk düşürme simülatörü**, PDF karar raporu ve sesli özet.
   3. **Toplu CSV Analizi:** Canlı karar eşiği kaydırıcısı, risk dağılım grafiği ve toplu CSV rapor indirme.
   4. **Modeller, ROC & Matris:** 5-Fold CV tablosu, AUC puanlı ROC eğrisi, seçilebilir 2x2 Hata Matrisi ve Karar Eşiği optimizasyon eğrisi.
   5. **Tahmin Geçmişi:** Oturum bazlı canlı analiz kayıtları.
   6. **Akademik & Veri Mimarisi:** 7 tablo ilişki haritası, formüller ve veri sızıntısı önleme politikası.
+
+## Model Karşılaştırma Sonuçları (19.294 Test Siparişi)
+
+| Algoritma | Accuracy | Precision | Recall | F1-Score | Test ROC-AUC | 5-Fold CV AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **XGBoost (Gecikme Cezalı - Optimize)** | **%88.0** | **%29.8** | **%35.5** | **%32.4** | **%77.1** | **%77.2 (±0.6)** |
+| XGBoost (Standart) | %92.0 | %66.2 | %2.9 | %5.5 | %77.4 | %77.3 (±0.7) |
+| Random Forest | %91.9 | %58.3 | %1.3 | %2.6 | %76.8 | %76.5 (±0.5) |
+| MLP Yapay Sinir Ağı | %91.8 | %42.0 | %3.2 | %5.9 | %74.8 | %74.7 (±0.7) |
+| Logistic Regression | %91.9 | %0.0 | %0.0 | %0.0 | %67.3 | %67.6 (±0.6) |
 
 ## Proje Klasör Yapısı
 
@@ -26,13 +37,14 @@ mbu1-proje/
 │   └── metrikler.json            # Model metrikleri, ROC ve 5-Fold CV raporları
 ├── src/
 │   ├── veri.py                   # 7 CSV birleştirme ve 18 özellik mühendisliği
-│   ├── model.py                  # 5 model, Stratified 5-Fold CV ve kayıt
+│   ├── model.py                  # RandomizedSearchCV optimizasyonu, 5 model ve 5-Fold CV
 │   └── utils.py                  # Zamanlayıcı dekoratörü
 ├── tests/
 │   └── test_veri.py              # Pytest birim testleri
 ├── web/
-│   └── index.html                # 6 sekmeli SaaS kontrol paneli
-├── app.py                        # FastAPI web sunucusu ve REST API
+│   └── index.html                # 6 sekmeli SaaS kontrol paneli ve KargoBot arayüzü
+├── app.py                        # FastAPI sunucusu, TreeSHAP, What-If ve Groq/Yerel KargoBot
+├── baslat.bat                    # Tek tıkla sunucu başlatma betiği
 ├── main.py                       # Veri işleme ve model eğitim akışı
 └── requirements.txt              # Gerekli Python paketleri
 ```
@@ -44,15 +56,19 @@ mbu1-proje/
    pip install -r requirements.txt
    ```
 2. Kaggle üzerinden [`olistbr/brazilian-ecommerce`](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) veri setini indirip CSV dosyalarını `data/` klasörüne yerleştirin.
-3. Modelleri 5-Fold CV ile eğitip kaydedin:
+3. *(İsteğe bağlı)* Canlı KargoBot LLM yanıtları için proje kökünde `.env` dosyası oluşturup API anahtarınızı ekleyin (tanımlanmazsa yerel KargoBot otomatik çalışır):
+   ```text
+   GROQ_API_KEY=gsk_anahtariniz
+   ```
+4. Modelleri hiperparametre optimizasyonu ve 5-Fold CV ile eğitip kaydedin:
    ```bash
    python main.py
    ```
-4. Web kontrol panelini başlatın ve tarayıcıda `http://127.0.0.1:8000` adresini açın:
+5. Web kontrol panelini başlatın (`baslat.bat` dosyasına çift tıklayarak veya terminalden) ve tarayıcıda `http://127.0.0.1:8000` adresini açın:
    ```bash
    python app.py
    ```
-5. Birim testlerini çalıştırın:
+6. Birim testlerini çalıştırın:
    ```bash
    pytest -v
    ```
