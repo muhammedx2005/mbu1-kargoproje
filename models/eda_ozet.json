@@ -1,0 +1,56 @@
+{
+  "toplam_siparis": 96470,
+  "gecikme_orani": 8.11,
+  "ort_mesafe_km": 599.9,
+  "ort_teslim_gun": 12.1,
+  "birlestirilen_tablo_sayisi": 7,
+  "ozellik_sayisi": 18,
+  "aylik_gecikme": {
+    "1": 6.23,
+    "2": 13.41,
+    "3": 17.15,
+    "4": 5.96,
+    "5": 6.64,
+    "6": 2.21,
+    "7": 4.08,
+    "8": 7.58,
+    "9": 5.23,
+    "10": 5.06,
+    "11": 14.31,
+    "12": 8.38
+  },
+  "eyalet_gecikme": {
+    "BA": 14.04,
+    "RJ": 13.47,
+    "ES": 12.23,
+    "SC": 9.76,
+    "GO": 8.18,
+    "RS": 7.15,
+    "DF": 7.07,
+    "SP": 5.89,
+    "MG": 5.61,
+    "PR": 5.0
+  },
+  "mesafe_gecikme": {
+    "0-250 km": 6.3,
+    "250-500 km": 7.55,
+    "500-1000 km": 8.41,
+    "1000-2000 km": 10.8,
+    "2000+ km": 13.68
+  },
+  "odeme_gecikme": {
+    "Banka Fişi (Boleto)": 8.88,
+    "Banka Kartı": 7.96,
+    "Kredi Kartı": 7.94,
+    "Kupon (Voucher)": 7.24
+  },
+  "tablo_satirlari": {
+    "olist_orders_dataset.csv": 99441,
+    "olist_order_items_dataset.csv": 112650,
+    "olist_products_dataset.csv": 32951,
+    "olist_customers_dataset.csv": 99441,
+    "olist_sellers_dataset.csv": 3095,
+    "olist_order_payments_dataset.csv": 103886,
+    "olist_geolocation_dataset.csv": 1000163
+  }
+}
