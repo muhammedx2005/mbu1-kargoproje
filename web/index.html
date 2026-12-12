@@ -40,10 +40,10 @@
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes kargoAkis {
-      0% { left: 4%; opacity: 0.4; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { left: 92%; opacity: 0.4; }
+      0% { left: 2%; opacity: 0.5; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { left: 93%; opacity: 0.5; }
     }
     .rota-kargo-nokta {
       animation: kargoAkis 2.8s ease-in-out infinite;
@@ -59,6 +59,10 @@
       0%, 46%, 50%, 100% { transform: scaleY(1); }
       48% { transform: scaleY(0.12); }
     }
+    @keyframes noktaZiplama {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
     .bot-suzul {
       animation: botSuzul 3.2s ease-in-out infinite;
     }
@@ -67,6 +71,11 @@
       transform-box: fill-box;
       animation: gozKirp 4.2s infinite;
     }
+    .yaziyor-nokta {
+      animation: noktaZiplama 1.15s infinite ease-in-out;
+    }
+    .yaziyor-nokta:nth-child(2) { animation-delay: 0.18s; }
+    .yaziyor-nokta:nth-child(3) { animation-delay: 0.36s; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.4); border-radius: 9999px; }
@@ -430,7 +439,7 @@
                 </div>
               </div>
 
-              <!-- Canlı Animasyonlu Rota & Kargo Akış Şeridi -->
+              <!-- Canlı Animasyonlu Rota, Ara Duraklar & Kargo Aracı Şeridi -->
               <div id="rota-karti" class="mb-5 rounded-xl p-4 bg-stone-50 dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800">
                 <div class="flex items-center justify-between text-[11px] font-bold mb-2">
                   <div class="flex items-center gap-1.5 text-stone-700 dark:text-zinc-200">
@@ -445,15 +454,26 @@
                     <div id="rota-hedef-nokta" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
                   </div>
                 </div>
-                <div class="relative h-7 flex items-center">
+                <div class="relative h-8 flex items-center">
                   <div id="rota-cizgi" class="w-full h-1.5 rounded-full bg-gradient-to-r from-amber-500 via-emerald-500 to-emerald-500 opacity-35"></div>
-                  <div id="rota-hareketli" class="rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-emerald-500 text-white shadow-lg flex items-center justify-center">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <div class="absolute left-[34%] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-stone-400 dark:bg-zinc-500 border-2 border-white dark:border-zinc-950"></div>
+                  <div class="absolute left-[68%] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-stone-400 dark:bg-zinc-500 border-2 border-white dark:border-zinc-950"></div>
+                  <div id="rota-hareketli" class="rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-emerald-500 text-white shadow-lg flex items-center justify-center z-10">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+                      <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                      <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                      <circle cx="18.5" cy="18.5" r="2.5"></circle>
                     </svg>
                   </div>
                 </div>
-                <div class="flex items-center justify-between text-[10px] text-stone-500 dark:text-zinc-400 mt-1">
+                <div class="grid grid-cols-4 text-[9px] text-stone-400 dark:text-zinc-500 mb-2">
+                  <div class="text-left">Çıkış</div>
+                  <div class="text-center">Aktarma Merkezi</div>
+                  <div class="text-center">Dağıtım Şubesi</div>
+                  <div class="text-right">Teslimat</div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-stone-500 dark:text-zinc-400 pt-1.5 border-t border-stone-200/70 dark:border-zinc-800/70">
                   <div id="rota-hiz-bilgi">Gerekli Hız: -</div>
                   <div id="rota-durum-bilgi" class="font-semibold">Akış Durumu: -</div>
                   <div id="rota-desi-bilgi">Paket: -</div>
@@ -485,6 +505,7 @@
                   <div class="text-center -mt-3">
                     <div id="risk-yuzde" class="text-3xl font-black text-amber-600 dark:text-amber-400">--%</div>
                     <div class="text-[10px] font-semibold text-stone-500 dark:text-zinc-400 uppercase tracking-wider">Gecikme Olasılığı</div>
+                    <div id="risk-fark-rozet" class="hidden mt-1.5 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold"></div>
                   </div>
                 </div>
 
@@ -506,6 +527,17 @@
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <!-- Proaktif Müşteri / Operasyon Bildirim Şablonu -->
+              <div class="mt-4 bg-stone-50 dark:bg-zinc-950/75 border border-stone-200 dark:border-zinc-800 rounded-xl p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-zinc-300">Hazır Müşteri Bilgilendirme Mesajı (SMS / E-posta)</div>
+                  <button onclick="bildirimMesajiKopyala()" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold transition cursor-pointer">
+                    Mesajı Kopyala
+                  </button>
+                </div>
+                <p id="musteri-mesaj-metin" class="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed"></p>
               </div>
 
               <!-- 5 Modelin Anlık Kıyaslaması -->
@@ -546,7 +578,7 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 class="text-2xl font-bold">Toplu Sipariş CSV Analizi</h1>
-          <p class="text-sm text-stone-500 dark:text-zinc-400">20 siparişlik hazır veri setiyle test edin; karar eşiği ve model değiştikçe sonuçlar canlı güncellenir</p>
+          <p class="text-sm text-stone-500 dark:text-zinc-400">20 siparişlik hazır veri setiyle test edin; riskli siparişleri sıralayıp filtreleyin ve tek tıkla canlı SHAP analizine aktarın</p>
         </div>
         <a href="/api/ornek-csv" download="ornek_siparisler.csv" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-200 hover:bg-stone-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 inline-block">
           Örnek CSV İndir (20 Sipariş)
@@ -617,14 +649,29 @@
         </div>
 
         <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 overflow-x-auto shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 mb-4">
             <div>
               <h2 class="text-base font-bold">Analiz Sonuç Tablosu</h2>
               <p id="toplu-satir-bilgi" class="text-xs text-stone-500 dark:text-zinc-400">(Tüm 18 özellik arka planda işlenir)</p>
             </div>
-            <button onclick="topluSonucIndir()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">
-              Sonuçları CSV Olarak İndir
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="toplu-arama" type="text" placeholder="Sipariş no ara..." oninput="topluTabloCiz()" class="bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-500" />
+              <select id="toplu-sirala" onchange="topluTabloCiz()" class="bg-stone-50 dark:bg-zinc-950 border border-stone-300 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                <option value="risk_azalan" selected>Sırala: En Riskli Üstte</option>
+                <option value="risk_artan">Sırala: En Güvenli Üstte</option>
+                <option value="mesafe_azalan">Sırala: En Uzun Mesafe</option>
+                <option value="orijinal">Sırala: Orijinal Sıra</option>
+              </select>
+              <div class="flex items-center gap-1">
+                <button onclick="topluFiltreAyarla('TUMU')" id="flt-TUMU" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-white cursor-pointer">Tümü</button>
+                <button onclick="topluFiltreAyarla('YÜKSEK RİSK')" id="flt-YUKSEK" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 cursor-pointer">Yüksek</button>
+                <button onclick="topluFiltreAyarla('ORTA RİSK')" id="flt-ORTA" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 cursor-pointer">Orta</button>
+                <button onclick="topluFiltreAyarla('ZAMANINDA')" id="flt-ZAMANINDA" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 cursor-pointer">Zamanında</button>
+              </div>
+              <button onclick="topluSonucIndir()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">
+                CSV İndir
+              </button>
+            </div>
           </div>
           <table class="w-full text-xs text-left">
             <thead class="text-stone-500 dark:text-zinc-400 uppercase border-b border-stone-200 dark:border-zinc-800">
@@ -636,7 +683,8 @@
                 <th class="py-2 px-2">Fiyat (Birim)</th>
                 <th class="py-2 px-2">Tahmini Gün</th>
                 <th class="py-2 px-2">Gecikme Riski</th>
-                <th class="py-2 pl-2">Karar</th>
+                <th class="py-2 px-2">Karar</th>
+                <th class="py-2 pl-2 text-right">Detay</th>
               </tr>
             </thead>
             <tbody id="toplu-tablo" class="divide-y divide-stone-200/70 dark:divide-zinc-800/70"></tbody>
@@ -766,9 +814,14 @@
           <h1 class="text-2xl font-bold">Oturum Tahmin Geçmişi</h1>
           <p class="text-sm text-stone-500 dark:text-zinc-400">Canlı Tahmin sekmesinde yaptığınız analizlerin anlık kaydı</p>
         </div>
-        <button onclick="gecmisiTemizle()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-rose-500/20 dark:bg-zinc-800 dark:hover:bg-rose-500/20 text-xs font-bold transition cursor-pointer">
-          Geçmişi Temizle
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="gecmisCsvIndir()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">
+            Geçmişi CSV İndir
+          </button>
+          <button onclick="gecmisiTemizle()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-rose-500/20 dark:bg-zinc-800 dark:hover:bg-rose-500/20 text-xs font-bold transition cursor-pointer">
+            Geçmişi Temizle
+          </button>
+        </div>
       </div>
 
       <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 overflow-x-auto shadow-sm">
@@ -861,6 +914,9 @@
     </section>
   </main>
 
+  <!-- Sol Alt Kısa Bildirim (Toast) -->
+  <div id="bildirim-toast" class="hidden fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-2xl border border-amber-500/40"></div>
+
   <!-- Sağ Alt Sabit KargoBot AI Maskotu & Sohbet Penceresi -->
   <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
     <!-- Sohbet Penceresi -->
@@ -945,15 +1001,21 @@
   <script>
     let sonTopluCsv = "";
     let sonYuklenenHamCsv = "";
+    let sonTopluSatirlar = [];
+    let sonTopluToplam = 0;
+    let aktifTopluFiltre = "TUMU";
+    let sonGecmisKayitlari = [];
     let hazirSenaryolar = {};
     let sonEtkenler = [];
     let sonTahminSonucu = null;
+    let oncekiOlasilik = null;
     let sonWhatIfOnerileri = [];
     let tumXaiGoster = false;
     let tumMetrikVerisi = null;
     let topluDonutChart = null;
     let sonSesMetni = "";
     let konusuyorMu = false;
+    let toastZamanlayici = null;
     const tumGrafikler = [];
 
     const EYALET_ADLARI = {
@@ -978,6 +1040,35 @@
       { ad: "olist_sellers_dataset.csv", anahtar: "seller_id, zip_code", ozellik: "Satıcı Bölgesi, Şehirler Arası Gönderim Bayrağı", neden: "Kargonun çıkış noktasını ve bölgeler arası geçiş durumunu sağlar." },
       { ad: "olist_geolocation_dataset.csv", anahtar: "zip_code_prefix", ozellik: "Haversine Mesafe (km), Günlük Gerekli Hız, Km Başına Kargo", neden: "Alıcı ve satıcı enlem-boylamından gerçek kuş uçuşu mesafeyi hesaplar." }
     ];
+
+    function toastGoster(mesaj) {
+      const el = document.getElementById("bildirim-toast");
+      el.textContent = mesaj;
+      el.classList.remove("hidden");
+      if (toastZamanlayici) clearTimeout(toastZamanlayici);
+      toastZamanlayici = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
+    function sayacAnimasyonu(elId, hedef, ayarlar = {}) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const { ondalik = 0, onEk = "", sonEk = "", sure = 650, binlik = false } = ayarlar;
+      const baslangic = performance.now();
+      const bitis = Number(hedef) || 0;
+      function adim(simdi) {
+        const oran = Math.min((simdi - baslangic) / sure, 1);
+        const yumusak = 1 - Math.pow(1 - oran, 3);
+        const deger = bitis * yumusak;
+        const metin = binlik
+          ? Math.round(deger).toLocaleString("tr-TR")
+          : deger.toFixed(ondalik);
+        el.textContent = onEk + metin + sonEk;
+        if (oran < 1) requestAnimationFrame(adim);
+      }
+      requestAnimationFrame(adim);
+    }
 
     function koyuModMu() {
       return document.documentElement.classList.contains("dark");
@@ -1098,6 +1189,40 @@
       document.getElementById("gauge-needle").style.transform = `rotate(${aci}deg)`;
     }
 
+    function bildirimSablonuUret(sonuc) {
+      const oz = sonuc.girdi_ozet;
+      const olas = Number(sonuc.gecikme_olasiligi).toFixed(1);
+      const enEtkili = sonuc.etkenler && sonuc.etkenler.length
+        ? (sonuc.etkenler[0].temiz_ad || sonuc.etkenler[0].ozellik)
+        : "rota yoğunluğu";
+
+      if (sonuc.risk_seviyesi === "YÜKSEK RİSK") {
+        return `Sayın Müşterimiz, ${oz.mesafe_km} km mesafedeki siparişinizde ${enEtkili} kaynaklı gecikme riski (%${olas}) tespit edilmiştir. Gönderiniz öncelikli çıkış hattına alınmış olup teslimat takibiniz ekibimizce anlık izlenmektedir.`;
+      }
+      if (sonuc.risk_seviyesi === "ORTA RİSK") {
+        return `Sayın Müşterimiz, ${oz.tahmini_teslim_gun} gün teslimat hedefli siparişiniz aktarma merkezinde yakın takip listesine eklenmiştir. Herhangi bir gecikme yaşanmaması için sevkiyat süreciniz önceliklendirilmiştir.`;
+      }
+      return `Sayın Müşterimiz, siparişiniz planlanan ${oz.tahmini_teslim_gun} günlük teslimat takvimine tam uyumlu şekilde hazırlanmaktadır. Kargonuzun söz verilen tarihte kapınıza ulaşması beklenmektedir.`;
+    }
+
+    function bildirimMesajiKopyala() {
+      const metin = document.getElementById("musteri-mesaj-metin").textContent || "";
+      if (!metin) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(metin).then(() => {
+          toastGoster("Müşteri bilgilendirme mesajı panoya kopyalandı");
+        });
+      } else {
+        const alan = document.createElement("textarea");
+        alan.value = metin;
+        document.body.appendChild(alan);
+        alan.select();
+        document.execCommand("copy");
+        alan.remove();
+        toastGoster("Müşteri bilgilendirme mesajı panoya kopyalandı");
+      }
+    }
+
     function rotaAkisiniGuncelle(sonuc) {
       const ozet = sonuc.girdi_ozet;
       document.getElementById("rota-ozet-etiket").textContent =
@@ -1112,19 +1237,19 @@
 
       if (sonuc.risk_seviyesi === "YÜKSEK RİSK") {
         cizgi.className = "w-full h-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 opacity-50";
-        paket.className = "rota-kargo-yavas absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose-600 text-white shadow-lg shadow-rose-500/40 flex items-center justify-center";
+        paket.className = "rota-kargo-yavas absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose-600 text-white shadow-lg shadow-rose-500/40 flex items-center justify-center z-10";
         hedef.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
         durum.textContent = "Akış Durumu: Darboğaz / Gecikme Alarmı";
         durum.className = "font-bold text-rose-600 dark:text-rose-400";
       } else if (sonuc.risk_seviyesi === "ORTA RİSK") {
         cizgi.className = "w-full h-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 opacity-50";
-        paket.className = "rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-amber-500 text-white shadow-lg shadow-amber-500/35 flex items-center justify-center";
+        paket.className = "rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-amber-500 text-white shadow-lg shadow-amber-500/35 flex items-center justify-center z-10";
         hedef.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
         durum.textContent = "Akış Durumu: Yakın Takip Gerekli";
         durum.className = "font-bold text-amber-600 dark:text-amber-400";
       } else {
         cizgi.className = "w-full h-1.5 rounded-full bg-gradient-to-r from-teal-500 via-emerald-500 to-emerald-400 opacity-50";
-        paket.className = "rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-emerald-500 text-white shadow-lg shadow-emerald-500/35 flex items-center justify-center";
+        paket.className = "rota-kargo-nokta absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-emerald-500 text-white shadow-lg shadow-emerald-500/35 flex items-center justify-center z-10";
         hedef.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
         durum.textContent = "Akış Durumu: Sorunsuz & Zamanında";
         durum.className = "font-bold text-emerald-600 dark:text-emerald-400";
@@ -1139,6 +1264,7 @@
         if (alan) alan.value = v;
       }
       canliOtomatikOzellikleriHesapla();
+      toastGoster("What-If senaryosu uygulandı, yeni risk hesaplanıyor");
       document.getElementById("tahmin-form").dispatchEvent(new Event("submit"));
     }
 
@@ -1251,17 +1377,48 @@
       alan.scrollTop = alan.scrollHeight;
     }
 
+    function botYaziyorGoster() {
+      const alan = document.getElementById("bot-mesajlar");
+      const eski = document.getElementById("bot-yaziyor");
+      if (eski) eski.remove();
+      const balon = document.createElement("div");
+      balon.id = "bot-yaziyor";
+      balon.className = "mr-auto inline-flex items-center gap-2 bg-white dark:bg-zinc-900 border border-amber-500/35 rounded-xl rounded-tl-sm px-3 py-2.5 text-[11px] text-stone-500 dark:text-zinc-400";
+      balon.innerHTML = `
+        <div class="flex items-center gap-1">
+          <div class="w-1.5 h-1.5 rounded-full bg-amber-500 yaziyor-nokta"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-amber-500 yaziyor-nokta"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 yaziyor-nokta"></div>
+        </div>
+        <div>KargoBot analiz ediyor...</div>
+      `;
+      alan.appendChild(balon);
+      alan.scrollTop = alan.scrollHeight;
+    }
+
+    function botYaziyorKaldir() {
+      const balon = document.getElementById("bot-yaziyor");
+      if (balon) balon.remove();
+    }
+
     async function botaGonder(soru) {
       const temiz = soru.trim();
       if (!temiz) return;
       botMesajEkle("kullanici", temiz);
-      const res = await fetch("/api/asistan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mesaj: temiz, son_sonuc: sonTahminSonucu })
-      });
-      const data = await res.json();
-      botMesajEkle("bot", data.cevap);
+      botYaziyorGoster();
+      try {
+        const res = await fetch("/api/asistan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mesaj: temiz, son_sonuc: sonTahminSonucu })
+        });
+        const data = await res.json();
+        botYaziyorKaldir();
+        botMesajEkle("bot", data.cevap);
+      } catch (err) {
+        botYaziyorKaldir();
+        botMesajEkle("bot", "Şu an yanıt alınamadı, lütfen tekrar deneyin.");
+      }
     }
 
     function hizliSoruSor(soru) {
@@ -1393,10 +1550,10 @@
       document.getElementById("toplu_model_adi").innerHTML = modelSecenekleri;
       document.getElementById("cm-model-sec").innerHTML = modelSecenekleri;
 
-      document.getElementById("kpi-siparis").textContent = eda.toplam_siparis.toLocaleString("tr-TR");
-      document.getElementById("kpi-gecikme").textContent = "%" + eda.gecikme_orani;
-      document.getElementById("kpi-mesafe").textContent = eda.ort_mesafe_km + " km";
-      document.getElementById("kpi-teslim").textContent = eda.ort_teslim_gun + " gün";
+      sayacAnimasyonu("kpi-siparis", eda.toplam_siparis, { binlik: true, sure: 750 });
+      sayacAnimasyonu("kpi-gecikme", eda.gecikme_orani, { ondalik: 2, onEk: "%", sure: 700 });
+      sayacAnimasyonu("kpi-mesafe", eda.ort_mesafe_km, { ondalik: 1, sonEk: " km", sure: 750 });
+      sayacAnimasyonu("kpi-teslim", eda.ort_teslim_gun, { ondalik: 1, sonEk: " gün", sure: 700 });
 
       const r = grafikRenkleri();
 
@@ -1632,10 +1789,30 @@
       rotaAkisiniGuncelle(sonuc);
       svgGaugeGuncelle(sonuc.gecikme_olasiligi);
 
+      const yeniOlasilik = Number(sonuc.gecikme_olasiligi);
       const yuzdeEl = document.getElementById("risk-yuzde");
       const rozet = document.getElementById("risk-rozet");
-      yuzdeEl.textContent = "%" + Number(sonuc.gecikme_olasiligi).toFixed(1);
+      const farkEl = document.getElementById("risk-fark-rozet");
+      sayacAnimasyonu("risk-yuzde", yeniOlasilik, { ondalik: 1, onEk: "%", sure: 600 });
       rozet.textContent = sonuc.risk_seviyesi;
+
+      if (oncekiOlasilik !== null) {
+        const fark = yeniOlasilik - oncekiOlasilik;
+        farkEl.classList.remove("hidden");
+        if (Math.abs(fark) < 0.05) {
+          farkEl.textContent = "Önceki analize göre değişim yok";
+          farkEl.className = "mt-1.5 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300";
+        } else if (fark < 0) {
+          farkEl.textContent = `Önceki analize göre ${fark.toFixed(1)} puan düşüş`;
+          farkEl.className = "mt-1.5 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30";
+        } else {
+          farkEl.textContent = `Önceki analize göre +${fark.toFixed(1)} puan artış`;
+          farkEl.className = "mt-1.5 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30";
+        }
+      } else {
+        farkEl.classList.add("hidden");
+      }
+      oncekiOlasilik = yeniOlasilik;
 
       if (sonuc.risk_seviyesi === "YÜKSEK RİSK") {
         yuzdeEl.className = "text-3xl font-black text-rose-600 dark:text-rose-400";
@@ -1657,6 +1834,7 @@
         ? sonuc.ai_rapor.azaltanlar.join(" • ")
         : "Belirgin risk azaltıcı etken yok.";
       document.getElementById("ai-aksiyon").textContent = sonuc.ai_rapor.aksiyon;
+      document.getElementById("musteri-mesaj-metin").textContent = bildirimSablonuUret(sonuc);
 
       document.getElementById("canli-kiyas-grid").innerHTML = sonuc.tum_model_kiyas.map(item => `
         <div class="rounded-xl p-2.5 border ${item.secili ? 'bg-amber-500/15 border-amber-500/50' : 'bg-stone-50 dark:bg-zinc-950/70 border-stone-200 dark:border-zinc-800'}">
@@ -1665,7 +1843,6 @@
         </div>
       `).join("");
 
-      // What-If Önerileri + Tek Tıkla Simüle Et
       sonWhatIfOnerileri = sonuc.what_if || [];
       const wiKart = document.getElementById("what-if-kart");
       const wiListe = document.getElementById("what-if-liste");
@@ -1705,6 +1882,109 @@
       if (sonYuklenenHamCsv) csvMetniniGonder(sonYuklenenHamCsv);
     }
 
+    function topluFiltreAyarla(filtre) {
+      aktifTopluFiltre = filtre;
+      const harita = {
+        "TUMU": "flt-TUMU",
+        "YÜKSEK RİSK": "flt-YUKSEK",
+        "ORTA RİSK": "flt-ORTA",
+        "ZAMANINDA": "flt-ZAMANINDA"
+      };
+      Object.entries(harita).forEach(([anahtar, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = anahtar === filtre
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-white cursor-pointer"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 cursor-pointer";
+      });
+      topluTabloCiz();
+    }
+
+    function topluTabloCiz() {
+      const sorgu = (document.getElementById("toplu-arama")?.value || "").trim().toLowerCase();
+      const siralama = document.getElementById("toplu-sirala")?.value || "risk_azalan";
+
+      const filtrelenmis = sonTopluSatirlar
+        .map((satir, orijinalIdx) => ({ satir, orijinalIdx }))
+        .filter(({ satir, orijinalIdx }) => {
+          if (aktifTopluFiltre !== "TUMU" && satir.risk_seviyesi !== aktifTopluFiltre) return false;
+          if (!sorgu) return true;
+          const no = String(satir.siparis_no || ("#" + (orijinalIdx + 1))).toLowerCase();
+          const bolge = Number(satir.farkli_eyalet) === 1 ? "şehirler arası" : "şehir içi";
+          return no.includes(sorgu) || bolge.includes(sorgu);
+        });
+
+      if (siralama === "risk_azalan") {
+        filtrelenmis.sort((a, b) => Number(b.satir["gecikme_olasiligi_%"]) - Number(a.satir["gecikme_olasiligi_%"]));
+      } else if (siralama === "risk_artan") {
+        filtrelenmis.sort((a, b) => Number(a.satir["gecikme_olasiligi_%"]) - Number(b.satir["gecikme_olasiligi_%"]));
+      } else if (siralama === "mesafe_azalan") {
+        filtrelenmis.sort((a, b) => Number(b.satir.mesafe_km || 0) - Number(a.satir.mesafe_km || 0));
+      }
+
+      document.getElementById("toplu-satir-bilgi").textContent =
+        `(${filtrelenmis.length} / ${sonTopluToplam} sipariş listeleniyor; 18 özelliğin tamamı indirilen CSV dosyasına yazılır)`;
+
+      if (!filtrelenmis.length) {
+        document.getElementById("toplu-tablo").innerHTML =
+          '<tr><td colspan="9" class="py-6 text-center text-stone-400">Seçili filtreye uygun sipariş bulunamadı.</td></tr>';
+        return;
+      }
+
+      document.getElementById("toplu-tablo").innerHTML = filtrelenmis.map(({ satir: s, orijinalIdx }) => {
+        const renk = s.risk_seviyesi === "YÜKSEK RİSK"
+          ? "text-rose-600 dark:text-rose-400"
+          : s.risk_seviyesi === "ORTA RİSK"
+            ? "text-amber-600 dark:text-amber-400"
+            : "text-emerald-600 dark:text-emerald-400";
+        const bolge = Number(s.farkli_eyalet) === 1 ? "Şehirler Arası" : "Şehir İçi";
+        return `
+          <tr class="hover:bg-stone-50 dark:hover:bg-zinc-800/40 transition">
+            <td class="py-2.5 pr-3 font-bold">${s.siparis_no || ('#' + (orijinalIdx + 1))}</td>
+            <td class="py-2.5 px-2">${s.mesafe_km ?? '-'} km</td>
+            <td class="py-2.5 px-2">${s.urun_agirligi_g ?? '-'}</td>
+            <td class="py-2.5 px-2">${bolge}</td>
+            <td class="py-2.5 px-2">${s.toplam_fiyat ?? '-'}</td>
+            <td class="py-2.5 px-2">${s.tahmini_teslim_gun ?? '-'} gün</td>
+            <td class="py-2.5 px-2 font-bold">%${Number(s["gecikme_olasiligi_%"]).toFixed(1)}</td>
+            <td class="py-2.5 px-2 font-bold ${renk}">${s.risk_seviyesi}</td>
+            <td class="py-2.5 pl-2 text-right">
+              <button onclick="topluSatirdanIncele(${orijinalIdx})" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold transition cursor-pointer whitespace-nowrap">
+                SHAP ile İncele →
+              </button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function topluSatirdanIncele(idx) {
+      const s = sonTopluSatirlar[idx];
+      if (!s) return;
+      const alanlar = [
+        "mesafe_km", "urun_sayisi", "toplam_fiyat", "kargo_ucreti",
+        "urun_agirligi_g", "urun_hacmi_cm3", "kargoya_verme_limiti_gun",
+        "taksit_sayisi", "kredi_karti_mi", "tahmini_teslim_gun",
+        "onay_suresi_saat", "siparis_ayi", "hafta_sonu", "farkli_eyalet"
+      ];
+      alanlar.forEach(k => {
+        if (s[k] !== undefined && s[k] !== null && s[k] !== "") {
+          const el = document.getElementById(k);
+          if (el) el.value = s[k];
+        }
+      });
+      const seciliModel = document.getElementById("toplu_model_adi").value;
+      if (seciliModel) document.getElementById("model_adi").value = seciliModel;
+      const seciliEsik = document.getElementById("toplu_esik_degeri").value;
+      if (seciliEsik) {
+        document.getElementById("esik_degeri").value = seciliEsik;
+        document.getElementById("esik-etiket").textContent = "%" + seciliEsik;
+      }
+      canliOtomatikOzellikleriHesapla();
+      sekmeAc("tahmin");
+      toastGoster(`${s.siparis_no || ("#" + (idx + 1))} canlı SHAP analizine aktarıldı`);
+      document.getElementById("tahmin-form").dispatchEvent(new Event("submit"));
+    }
+
     async function csvMetniniGonder(metin) {
       sonYuklenenHamCsv = metin;
       const esik = parseFloat(document.getElementById("toplu_esik_degeri").value || "50");
@@ -1716,6 +1996,8 @@
       });
       const data = await res.json();
       sonTopluCsv = data.csv_cikti;
+      sonTopluSatirlar = data.onizleme || [];
+      sonTopluToplam = data.ozet.toplam;
 
       document.getElementById("toplu-sonuc-alani").classList.remove("hidden");
       document.getElementById("t-toplam").textContent = data.ozet.toplam;
@@ -1723,25 +2005,9 @@
       document.getElementById("t-orta").textContent = data.ozet.orta_risk;
       document.getElementById("t-guvenli").textContent = data.ozet.zamaninda;
       document.getElementById("t-ort-olas").textContent = "%" + Number(data.ozet.ort_olasilik).toFixed(1);
-      document.getElementById("toplu-satir-bilgi").textContent = `(${data.onizleme.length} / ${data.ozet.toplam} sipariş listeleniyor; 18 özelliğin tamamı indirilen CSV dosyasına yazılır)`;
 
       topluDonutGuncelle(data.ozet.yuksek_risk, data.ozet.orta_risk, data.ozet.zamaninda);
-
-      document.getElementById("toplu-tablo").innerHTML = data.onizleme.map((s, i) => {
-        const renk = s.risk_seviyesi === "YÜKSEK RİSK" ? "text-rose-600 dark:text-rose-400" : s.risk_seviyesi === "ORTA RİSK" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400";
-        const bolge = Number(s.farkli_eyalet) === 1 ? "Şehirler Arası" : "Şehir İçi";
-        return `
-          <tr>
-            <td class="py-2.5 pr-3 font-bold">${s.siparis_no || ('#' + (i + 1))}</td>
-            <td class="py-2.5 px-2">${s.mesafe_km ?? '-'} km</td>
-            <td class="py-2.5 px-2">${s.urun_agirligi_g ?? '-'}</td>
-            <td class="py-2.5 px-2">${bolge}</td>
-            <td class="py-2.5 px-2">${s.toplam_fiyat ?? '-'}</td>
-            <td class="py-2.5 px-2">${s.tahmini_teslim_gun ?? '-'} gün</td>
-            <td class="py-2.5 px-2 font-bold">%${Number(s["gecikme_olasiligi_%"]).toFixed(1)}</td>
-            <td class="py-2.5 pl-2 font-bold ${renk}">${s.risk_seviyesi}</td>
-          </tr>`;
-      }).join("");
+      topluTabloCiz();
     }
 
     async function topluCsvAnalizEt() {
@@ -1767,6 +2033,7 @@
     async function gecmisiYukle() {
       const res = await fetch("/api/gecmis");
       const kayitlar = await res.json();
+      sonGecmisKayitlari = kayitlar;
       const tbody = document.getElementById("gecmis-tablo");
       if (!kayitlar.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-stone-400">Henüz canlı tahmin yapılmadı.</td></tr>';
@@ -1787,9 +2054,29 @@
       }).join("");
     }
 
+    function gecmisCsvIndir() {
+      if (!sonGecmisKayitlari.length) {
+        toastGoster("İndirilecek tahmin geçmişi bulunamadı");
+        return;
+      }
+      const baslik = "Saat,Model,Mesafe_km,Tahmini_Gun,Bolge,Gecikme_Olasiligi,Karar";
+      const satirlar = sonGecmisKayitlari.map(k =>
+        `"${k.zaman}","${k.model}",${k.mesafe_km},${k.tahmini_teslim_gun},"${k.bolge}",${Number(k.gecikme_olasiligi).toFixed(1)},"${k.risk_seviyesi}"`
+      );
+      const icerik = "\uFEFF" + [baslik, ...satirlar].join("\n");
+      const blob = new Blob([icerik], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kargozeka_tahmin_gecmisi.csv";
+      a.click();
+      toastGoster("Tahmin geçmişi CSV olarak indirildi");
+    }
+
     async function gecmisiTemizle() {
       await fetch("/api/gecmis", { method: "DELETE" });
       gecmisiYukle();
+      toastGoster("Tahmin geçmişi temizlendi");
     }
 
     verileriBaslat();
