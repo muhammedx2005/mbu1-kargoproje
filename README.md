@@ -13,7 +13,7 @@
 
 **7 ayrı gerçek ilişkisel e-ticaret tablosunu** birleştirerek siparişlerin teslimat gecikme riskini henüz kargo depodan çıkmadan tahmin eden, kararını **resmi TreeSHAP** ile açıklayan, **What-If simülasyonu** ve **canlı LLM destekli KargoBot AI asistanı** sunan uçtan uca makine öğrenmesi platformu.
 
-[Sistem Mimarisi](#-sistem-mimarisi) • [Veri & EDA](#-7-tablolu-i̇lişkisel-veri-mimarisi--eda) • [Model Sonuçları](#-model-karşılaştırma-sonuçları) • [Web Paneli](#-6-sekmeli-web-kontrol-paneli) • [Kurulum](#-kurulum-ve-çalıştırma)
+[Sistem Mimarisi](#sistem-mimarisi) • [Veri & EDA](#veri-eda) • [Model Sonuçları](#model-sonuclari) • [Web Paneli](#web-paneli) • [Kurulum](#kurulum)
 
 </div>
 
@@ -27,6 +27,7 @@
 
 ---
 
+<a id="sistem-mimarisi"></a>
 ## 🏗️ Sistem Mimarisi
 
 ```mermaid
@@ -41,6 +42,7 @@ flowchart LR
 
 ---
 
+<a id="veri-eda"></a>
 ## 🗄️ 7 Tablolu İlişkisel Veri Mimarisi & EDA
 
 Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) veri setindeki **7 farklı ilişkisel tablo** ortak anahtarlarla birleştirilmiştir:
@@ -77,6 +79,7 @@ Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle
 
 ---
 
+<a id="model-sonuclari"></a>
 ## 🏆 Model Karşılaştırma Sonuçları
 
 Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar çoğunluk sınıfını ezberleyip gecikmelerin neredeyse tamamını kaçırmaktadır. Şampiyon **XGBoost (Gecikme Cezalı)** modeli `RandomizedSearchCV` hiperparametre optimizasyonu ve dengeli sınıf ağırlığı (`scale_pos_weight: 4.0–5.0`) ile eğitilerek **19.294 test siparişi** üzerinde en yüksek dengeli performansı sağlamıştır:
@@ -93,6 +96,7 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 
 ---
 
+<a id="web-paneli"></a>
 ## 🖥️ 6 Sekmeli Web Kontrol Paneli
 
 | Sekme | Sunulan Yetenekler |
@@ -135,6 +139,7 @@ mbu1-proje/
 
 ---
 
+<a id="kurulum"></a>
 ## 🚀 Kurulum ve Çalıştırma
 
 1. **Gerekli kütüphaneleri yükleyin:**
