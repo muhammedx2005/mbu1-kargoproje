@@ -253,6 +253,42 @@
           <canvas id="eda-odeme-grafik" height="150"></canvas>
         </div>
       </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-base font-bold">Gecikme ile En Yüksek Korelasyonlu 8 Özellik</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400 mb-4">(Pearson korelasyonu — Kırmızı: gecikmeyi artırır, Yeşil: gecikmeyi azaltır)</p>
+          <canvas id="eda-korelasyon-grafik" height="150"></canvas>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between gap-3.5">
+          <div>
+            <h2 class="text-base font-bold">Veri Kalitesi, Eksik/Aykırı Değer & SciPy Hipotez Testi</h2>
+            <p class="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">(EDA ön işleme kararları ve istatistiksel doğrulama)</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-stone-50 dark:bg-zinc-950/80 border border-stone-200 dark:border-zinc-800 rounded-xl p-3.5">
+              <div class="text-xs text-stone-500 dark:text-zinc-400 font-semibold">Medyan ile Doldurulan</div>
+              <div id="eda-eksik-adet" class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">-</div>
+              <div class="text-[11px] text-stone-500 dark:text-zinc-400 mt-1">Eksik tarihli/iptal kayıtlar elendi</div>
+            </div>
+            <div class="bg-stone-50 dark:bg-zinc-950/80 border border-stone-200 dark:border-zinc-800 rounded-xl p-3.5">
+              <div class="text-xs text-stone-500 dark:text-zinc-400 font-semibold">SciPy Welch t-Testi</div>
+              <div id="eda-ttest-p" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">-</div>
+              <div id="eda-ttest-ozet" class="text-[11px] text-stone-500 dark:text-zinc-400 mt-1">Mesafe farkı istatistiksel testi</div>
+            </div>
+          </div>
+
+          <div class="bg-stone-50 dark:bg-zinc-950/80 border border-stone-200 dark:border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-stone-700 dark:text-zinc-200">Aykırı Değer (IQR) Politikası</div>
+            <div id="eda-aykiri-liste" class="grid grid-cols-3 gap-2.5 text-center"></div>
+            <p class="text-[11px] text-stone-500 dark:text-zinc-400 leading-relaxed">
+              Zaman sütunlarındaki hatalı uç değerler alan sınırlarıyla (clip) temizlenmiş; uzak mesafe ve ağır paketler ise gerçek gecikme sinyali taşıdığı için ağaç tabanlı XGBoost modelinde bilinçli olarak korunmuştur.
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- SEKME 2: CANLI TAHMİN & SHAP -->
@@ -1643,6 +1679,51 @@
             }
           }
         }));
+      }
+
+      if (eda.korelasyonlar) {
+        const korEtiket = Object.keys(eda.korelasyonlar);
+        const korDeger = Object.values(eda.korelasyonlar);
+        tumGrafikler.push(new Chart(document.getElementById("eda-korelasyon-grafik"), {
+          type: "bar",
+          data: {
+            labels: korEtiket,
+            datasets: [{
+              label: "Korelasyon (r)",
+              data: korDeger,
+              backgroundColor: korDeger.map(v => v >= 0 ? "#e11d48" : "#10b981"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: r.metin }, grid: { color: r.izgara } },
+              y: { ticks: { color: r.metin, font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        }));
+      }
+
+      if (eda.veri_kalitesi) {
+        document.getElementById("eda-eksik-adet").textContent =
+          eda.veri_kalitesi.medyan_doldurulan_hucre.toLocaleString("tr-TR") + " hücre";
+        const aykiri = eda.veri_kalitesi.aykiri_tespit || {};
+        document.getElementById("eda-aykiri-liste").innerHTML = Object.entries(aykiri).map(([ad, sayi]) => `
+          <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-lg py-2.5 px-2">
+            <div class="text-[11px] text-stone-500 dark:text-zinc-400">${ad}</div>
+            <div class="text-lg font-black text-amber-600 dark:text-amber-400 mt-0.5">${Number(sayi).toLocaleString("tr-TR")}</div>
+          </div>
+        `).join("");
+      }
+
+      if (eda.istatistik_testi) {
+        const t = eda.istatistik_testi;
+        document.getElementById("eda-ttest-p").textContent =
+          t.p_degeri < 0.001 ? "p < 0.001" : "p = " + t.p_degeri.toFixed(4);
+        document.getElementById("eda-ttest-ozet").textContent =
+          `t = ${t.t_istatistigi} | Geciken: ${t.geciken_ort_mesafe} km vs Zamanında: ${t.zamaninda_ort_mesafe} km`;
       }
 
       const satirlar = eda.tablo_satirlari || {};

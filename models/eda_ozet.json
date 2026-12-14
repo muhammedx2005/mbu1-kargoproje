@@ -44,6 +44,31 @@
     "Kredi Kartı": 7.94,
     "Kupon (Voucher)": 7.24
   },
+  "korelasyonlar": {
+    "Günlük Gerekli Hız": 0.11,
+    "Mesafe (km)": 0.069,
+    "Tahmini Teslim Günü": -0.06,
+    "Şehirler Arası": 0.056,
+    "Onay Süresi (Saat)": 0.027,
+    "Sipariş Ayı": -0.025,
+    "Kargo Ücreti": 0.025,
+    "Ürün Ağırlığı": 0.024
+  },
+  "veri_kalitesi": {
+    "medyan_doldurulan_hucre": 511,
+    "aykiri_tespit": {
+      "Mesafe (km)": 7502,
+      "Ürün Ağırlığı (g)": 13702,
+      "Kargo Ücreti": 9694
+    },
+    "zaman_kirpma_sutunlari": "Tahmini Süre (1-120 gün), Hazırlık (1-60 gün), Onay (0-240 saat)"
+  },
+  "istatistik_testi": {
+    "t_istatistigi": 18.73,
+    "p_degeri": 8.272078419307921e-77,
+    "geciken_ort_mesafe": 737.8,
+    "zamaninda_ort_mesafe": 587.8
+  },
   "tablo_satirlari": {
     "olist_orders_dataset.csv": 99441,
     "olist_order_items_dataset.csv": 112650,

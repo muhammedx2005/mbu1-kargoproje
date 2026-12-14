@@ -5,11 +5,11 @@
 ## Öne Çıkan Özellikler
 
 - **7 İlişkisel Veri Seti Birleştirme:** `orders`, `order_items`, `products`, `order_payments`, `customers`, `sellers` ve `geolocation` tabloları ortak anahtarlarla birleştirilerek **96.470 gerçek sipariş** işlenir.
-- **18 Mühendislik Özelliği (Feature Engineering):** Enlem-boylam üzerinden **Haversine kuş uçuşu mesafe (km)**, günlük gerekli hız (km/gün), lojistik desi ağırlığı, km başına kargo maliyeti, ödeme türü ve satıcı hazırlık limiti gibi özellikler türetilir.
+- **18 Mühendislik Özelliği & İstatistiksel EDA:** Enlem-boylam üzerinden **Haversine kuş uçuşu mesafe (km)**, günlük gerekli hız (km/gün), lojistik desi ağırlığı, km başına kargo maliyeti, ödeme türü ve satıcı hazırlık limiti türetilir; eksik değerler, IQR aykırı değer analizi, Pearson korelasyonu ve **SciPy Welch t-testi** ile doğrulanır.
 - **Hiperparametre Optimizasyonu, Dengesiz Veri Çözümü & 5-Fold CV:** %8.11 gecikme oranına sahip dengesiz veride şampiyon XGBoost modeli `RandomizedSearchCV` ve dengeli gecikme cezası (`scale_pos_weight`) ile optimize edilir; 5 algoritma **Stratified 5-Fold Cross Validation** ve **%80/%20 Stratified Test** ayrımıyla doğrulanır.
 - **Yedekli Groq LLM Destekli KargoBot AI Asistanı:** `.env` üzerinden bağlanan canlı Groq API ile ekrandaki tahmin, SHAP etkenleri ve model metrikleri hakkında doğal Türkçe soru-cevap sunar; internet veya API anahtarı olmadığında otomatik olarak yerel yedek (fallback) asistana geçer.
 - **6 Sekmeli FastAPI Web Kontrol Paneli:**
-  1. **Genel Bakış & EDA:** Aylık, eyalet, mesafe ve ödeme türü bazlı gerçek gecikme analizleri.
+  1. **Genel Bakış & EDA:** Aylık, eyalet, mesafe, ödeme türü, korelasyon grafikleri, veri kalitesi özeti ve SciPy t-testi.
   2. **Canlı Tahmin, TreeSHAP & What-If:** Yarım daire risk göstergesi, canlı rota akışı, 5 modelin anlık kıyaslaması, resmi **TreeSHAP** etki analizi, **What-If risk düşürme simülatörü**, PDF karar raporu ve sesli özet.
   3. **Toplu CSV Analizi:** Canlı karar eşiği kaydırıcısı, risk dağılım grafiği ve toplu CSV rapor indirme.
   4. **Modeller, ROC & Matris:** 5-Fold CV tablosu, AUC puanlı ROC eğrisi, seçilebilir 2x2 Hata Matrisi ve Karar Eşiği optimizasyon eğrisi.
@@ -33,10 +33,13 @@ mbu1-proje/
 ├── data/
 │   └── ornek_siparisler.csv      # 20 siparişlik hazır test şablonu
 ├── models/
-│   ├── eda_ozet.json             # EDA istatistik özeti
+│   ├── eda_ozet.json             # EDA, korelasyon ve SciPy istatistik özeti
 │   └── metrikler.json            # Model metrikleri, ROC ve 5-Fold CV raporları
+├── notebooks/
+│   └── kesif.ipynb               # Seaborn, Matplotlib ve SciPy EDA defteri
 ├── src/
-│   ├── veri.py                   # 7 CSV birleştirme ve 18 özellik mühendisliği
+│   ├── __init__.py               # Paket giriş dosyası
+│   ├── veri.py                   # 7 CSV birleştirme, 18 özellik ve istatistiksel EDA
 │   ├── model.py                  # RandomizedSearchCV optimizasyonu, 5 model ve 5-Fold CV
 │   └── utils.py                  # Zamanlayıcı dekoratörü
 ├── tests/

@@ -6,6 +6,7 @@ from typing import Dict, Tuple
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 from sklearn.model_selection import train_test_split
 
 from src.utils import zamanlayici
@@ -148,6 +149,7 @@ def veriyi_temizle_ve_hazirla(
         _haversine_km(veri["c_lat"], veri["c_lng"], veri["s_lat"], veri["s_lng"]),
         index=veri.index,
     )
+    eksik_mesafe = int(mesafe_serisi.isna().sum())
     mesafe_serisi = mesafe_serisi.fillna(mesafe_serisi.median())
 
     hacim_serisi = (
@@ -155,6 +157,7 @@ def veriyi_temizle_ve_hazirla(
         * veri["product_height_cm"]
         * veri["product_width_cm"]
     )
+    eksik_hacim = int(hacim_serisi.isna().sum())
     hacim_serisi = hacim_serisi.fillna(hacim_serisi.median())
 
     tahmini_gun = np.clip((tahmini - satin_alma).dt.days, 1, 120)
@@ -194,9 +197,73 @@ def veriyi_temizle_ve_hazirla(
         "farkli_eyalet": (veri["customer_state"] != veri["seller_state"]).astype(int),
     })
 
+    eksik_doldurulan = eksik_mesafe + eksik_hacim
     for sutun in ozellikler.columns:
-        if ozellikler[sutun].isna().any():
+        eksik_adet = int(ozellikler[sutun].isna().sum())
+        if eksik_adet > 0:
+            eksik_doldurulan += eksik_adet
             ozellikler[sutun] = ozellikler[sutun].fillna(ozellikler[sutun].median())
+
+    # IQR yöntemiyle aykırı değer tespiti (lojistikte gerçek risk sinyali olduğu için silinmez)
+    aykiri_ozet = {}
+    for s_ad, etiket in [
+        ("mesafe_km", "Mesafe (km)"),
+        ("urun_agirligi_g", "Ürün Ağırlığı (g)"),
+        ("kargo_ucreti", "Kargo Ücreti"),
+    ]:
+        q1 = ozellikler[s_ad].quantile(0.25)
+        q3 = ozellikler[s_ad].quantile(0.75)
+        iqr = q3 - q1
+        ust_sinir = q3 + 1.5 * iqr
+        aykiri_ozet[etiket] = int((ozellikler[s_ad] > ust_sinir).sum())
+
+    # Özelliklerin hedef değişkenle Pearson korelasyonu (mutlak değere göre ilk 8)
+    korelasyon_etiket = {
+        "mesafe_km": "Mesafe (km)",
+        "gunluk_gerekli_hiz_km": "Günlük Gerekli Hız",
+        "urun_sayisi": "Ürün Sayısı",
+        "toplam_fiyat": "Toplam Fiyat",
+        "kargo_ucreti": "Kargo Ücreti",
+        "kargo_fiyat_orani": "Kargo / Fiyat Oranı",
+        "km_basina_kargo": "Km Başına Kargo",
+        "urun_agirligi_g": "Ürün Ağırlığı",
+        "urun_hacmi_cm3": "Ürün Hacmi",
+        "desi_agirlik": "Desi Ağırlığı",
+        "kargoya_verme_limiti_gun": "Hazırlık Limiti",
+        "taksit_sayisi": "Taksit Sayısı",
+        "kredi_karti_mi": "Kredi Kartı",
+        "tahmini_teslim_gun": "Tahmini Teslim Günü",
+        "onay_suresi_saat": "Onay Süresi (Saat)",
+        "siparis_ayi": "Sipariş Ayı",
+        "hafta_sonu": "Hafta Sonu",
+        "farkli_eyalet": "Şehirler Arası",
+    }
+    kor_serisi = ozellikler.corrwith(y).dropna()
+    en_guclu_kor = (
+        kor_serisi.reindex(kor_serisi.abs().sort_values(ascending=False).index)
+        .head(8)
+        .round(3)
+    )
+    korelasyonlar = {
+        korelasyon_etiket.get(k, k): float(v) for k, v in en_guclu_kor.items()
+    }
+
+    # SciPy Welch t-testi: Geciken vs Zamanında kargoların mesafe ortalaması farkı
+    geciken_mesafe = ozellikler.loc[y == 1, "mesafe_km"]
+    zamaninda_mesafe = ozellikler.loc[y == 0, "mesafe_km"]
+    if len(geciken_mesafe) >= 2 and len(zamaninda_mesafe) >= 2:
+        t_stat, p_val = stats.ttest_ind(
+            geciken_mesafe, zamaninda_mesafe, equal_var=False
+        )
+        t_deger = 0.0 if np.isnan(t_stat) else round(float(t_stat), 2)
+        p_deger = 1.0 if np.isnan(p_val) else float(p_val)
+    else:
+        t_deger, p_deger = 0.0, 1.0
+
+    geciken_ort = round(float(geciken_mesafe.mean()), 1) if len(geciken_mesafe) else 0.0
+    zamaninda_ort = (
+        round(float(zamaninda_mesafe.mean()), 1) if len(zamaninda_mesafe) else 0.0
+    )
 
     gecikme_df = pd.DataFrame({
         "ay": satin_alma.dt.month,
@@ -261,6 +328,18 @@ def veriyi_temizle_ve_hazirla(
         "eyalet_gecikme": eyalet_bazli,
         "mesafe_gecikme": {str(k): float(v) for k, v in mesafe_bazli.items()},
         "odeme_gecikme": {str(k): float(v) for k, v in odeme_bazli.items()},
+        "korelasyonlar": korelasyonlar,
+        "veri_kalitesi": {
+            "medyan_doldurulan_hucre": eksik_doldurulan,
+            "aykiri_tespit": aykiri_ozet,
+            "zaman_kirpma_sutunlari": "Tahmini Süre (1-120 gün), Hazırlık (1-60 gün), Onay (0-240 saat)",
+        },
+        "istatistik_testi": {
+            "t_istatistigi": t_deger,
+            "p_degeri": p_deger,
+            "geciken_ort_mesafe": geciken_ort,
+            "zamaninda_ort_mesafe": zamaninda_ort,
+        },
         "tablo_satirlari": tablo_satirlari,
     }
 
