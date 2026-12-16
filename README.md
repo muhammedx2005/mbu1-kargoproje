@@ -99,14 +99,15 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 <a id="web-paneli"></a>
 ## 🖥️ 6 Sekmeli Web Kontrol Paneli
 
-| Sekme | Sunulan Yetenekler |
+| Sekme / Modül | Sunulan Yetenekler |
 | :--- | :--- |
-| **1. Genel Bakış & EDA** | 96.470 sipariş üzerinden aylık, bölgesel, mesafe, ödeme kanalı, Pearson korelasyon grafikleri ve SciPy t-testi özet kartı |
-| **2. Canlı Tahmin & SHAP** | Yarım daire risk göstergesi, canlı rota akışı, 5 modelin anlık kıyaslaması, resmi **TreeSHAP** analizi, **What-If simülatörü**, PDF karar raporu ve Türkçe sesli özet |
-| **3. Toplu CSV Analizi** | Hazır 20 siparişlik veri seti (`data/ornek_siparisler.csv`) veya kullanıcı CSV'si ile canlı eşik kaydırıcısı, risk filtresi, tek tıkla SHAP inceleme ve CSV indirme |
-| **4. Modeller & ROC** | 5-Fold CV karşılaştırma tablosu, AUC puanlı ROC eğrisi, seçilebilir **2x2 Hata Matrisi**, eşik optimizasyon eğrisi ve özellik önem sıralaması |
+| **1. Genel Bakış & EDA** | 96.470 sipariş üzerinden aylık, bölgesel, mesafe, ödeme kanalı, Pearson korelasyon grafikleri, SciPy t-testi kartı ve seçili modele göre anlık güncellenen **Aktif Model Özet Şeridi** |
+| **2. Canlı Tahmin & SHAP** | Yarım daire risk göstergesi, canlı rota akışı, tıklanabilir 5 model kıyaslaması, resmi **TreeSHAP** analizi, **What-If simülatörü**, hazır müşteri bilgilendirme mesajı, PDF karar raporu ve Türkçe sesli özet |
+| **3. Toplu CSV Analizi** | Hazır 20 siparişlik veri seti (`data/ornek_siparisler.csv`) veya kullanıcı CSV'si ile canlı eşik kaydırıcısı, arama/sıralama/filtreleme, tek tıkla SHAP inceleme ve CSV indirme |
+| **4. Modeller & ROC** | Tıklanabilir 5-Fold CV karşılaştırma tablosu, aktif modeli vurgulayan ROC eğrisi, senkronize **2x2 Hata Matrisi**, eşik optimizasyon eğrisi ve özellik önem sıralaması |
 | **5. Tahmin Geçmişi** | Oturum boyunca yapılan canlı analizlerin zaman damgalı kaydı ve tek tıkla CSV dışa aktarımı |
 | **6. Akademik & Mimari** | 7 tablo birleştirme haritası, matematiksel formüller ve veri sızıntısı önleme politikası |
+| **⚙️ Küresel Model Seçici & Sistem Ayarları** | Sayfa yenilemeden tüm sekmeleri güncelleyen üst model seçici, **4 renk teması** *(Klasik Kehribar, Gece Mavisi, Zümrüt Grafit, Projeksiyon Dostu Kurumsal Açık)*, **Sunum / Büyük Yazı Modu**, hazır operasyonel risk profilleri, SHAP özellik sayısı ve sesli okuma hız ayarları |
 | **🤖 KargoBot AI Asistanı** | `.env` üzerinden bağlanan canlı **Groq LLM** ile ekrandaki tahmin ve SHAP verilerini yorumlayan; API/internet olmadığında otomatik yerel asistana geçen hibrit sohbet botu |
 
 ---
