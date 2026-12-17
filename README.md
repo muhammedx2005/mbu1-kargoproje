@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="KargoZeka AI Banner" width="100%" />
+<img src="assets/banner.jpeg" alt="KargoZeka AI Banner" width="100%" />
 
 # 📦 KargoZeka AI
 ### Konum Tabanlı E-Ticaret Kargo Gecikme Tahmin, Risk Haritası ve Karar Destek Platformu
@@ -16,7 +16,7 @@
 
 **7 ayrı gerçek ilişkisel e-ticaret tablosunu** birleştirerek siparişlerin teslimat gecikme riskini kargo depodan çıkmadan önce tahmin eden; **etkileşimli Brezilya coğrafi risk haritası**, **tek tıkla alternatif yakın depo önerisi**, **resmi TreeSHAP açıklamaları**, **What-If simülasyonu** ve **canlı LLM destekli KargoBot AI asistanı** sunan uçtan uca lojistik karar destek platformu.
 
-[İş Problemi](#is-problemi) • [Sistem Mimarisi](#sistem-mimarisi) • [Veri & EDA](#veri-eda) • [Model Sonuçları](#model-sonuclari) • [Web Paneli](#web-paneli) • [Kurulum](#kurulum)
+[İş Problemi](#is-problemi) • [Sistem Mimarisi](#sistem-mimarisi) • [Veri & EDA](#veri-eda) • [Model Sonuçları](#model-sonuclari) • [Ekran Görüntüleri](#ekran-goruntuleri) • [Web Paneli](#web-paneli) • [Kurulum](#kurulum)
 
 </div>
 
@@ -105,6 +105,19 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 
 ---
 
+<a id="ekran-goruntuleri"></a>
+## 📸 Uygulama Ekran Görüntüleri
+
+| Coğrafi Risk Haritası & Koridorlar | Canlı Operasyon & Alternatif Depo Önerisi |
+| :---: | :---: |
+| ![Coğrafi Risk Haritası](assets/harita.png) | ![Operasyon Haritası](assets/operasyon.png) |
+
+<p align="center">
+  <img src="assets/er_sema.png" alt="7 Tablolu ER Veri Şeması" width="90%" />
+</p>
+
+---
+
 <a id="web-paneli"></a>
 ## 🖥️ 6 Sekmeli Web Kontrol Paneli
 
@@ -125,6 +138,11 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 
 ```text
 mbu1-proje/
+├── assets/
+│   ├── banner.jpeg               # Proje kapak görseli
+│   ├── harita.png                # 1. Sekme — Coğrafi risk haritası ekran görüntüsü
+│   ├── operasyon.png             # 2. Sekme — Canlı rota & alternatif depo ekran görüntüsü
+│   └── er_sema.png               # 6. Sekme — 7 tablolu ER şeması ekran görüntüsü
 ├── data/
 │   └── ornek_siparisler.csv      # 20 siparişlik hazır test şablonu
 ├── models/
