@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/banner.svg" alt="KargoZeka AI Banner" width="100%" />
+
 # 📦 KargoZeka AI
 ### Konum Tabanlı E-Ticaret Kargo Gecikme Tahmin, Risk Haritası ve Karar Destek Platformu
 
