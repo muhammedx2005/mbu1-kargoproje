@@ -1,29 +1,35 @@
 <div align="center">
 
 # 📦 KargoZeka AI
-### E-Ticaret Kargo Gecikme Tahmin, Açıklanabilir Yapay Zekâ ve Karar Destek Platformu
+### Konum Tabanlı E-Ticaret Kargo Gecikme Tahmin, Risk Haritası ve Karar Destek Platformu
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-2.1%2B-EB6E1F?style=for-the-badge&logo=xgboost&logoColor=white)](https://xgboost.readthedocs.io/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.5%2B-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![SciPy](https://img.shields.io/badge/SciPy-t--Test-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)](https://scipy.org/)
+[![Leaflet](https://img.shields.io/badge/Leaflet.js-OpenStreetMap-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-Dashboard-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Pytest](https://img.shields.io/badge/Pytest-Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
 
-**7 ayrı gerçek ilişkisel e-ticaret tablosunu** birleştirerek siparişlerin teslimat gecikme riskini henüz kargo depodan çıkmadan tahmin eden, kararını **resmi TreeSHAP** ile açıklayan, **What-If simülasyonu** ve **canlı LLM destekli KargoBot AI asistanı** sunan uçtan uca makine öğrenmesi platformu.
+**7 ayrı gerçek ilişkisel e-ticaret tablosunu** birleştirerek siparişlerin teslimat gecikme riskini kargo depodan çıkmadan önce tahmin eden; **etkileşimli Brezilya coğrafi risk haritası**, **tek tıkla alternatif yakın depo önerisi**, **resmi TreeSHAP açıklamaları**, **What-If simülasyonu** ve **canlı LLM destekli KargoBot AI asistanı** sunan uçtan uca lojistik karar destek platformu.
 
-[Sistem Mimarisi](#sistem-mimarisi) • [Veri & EDA](#veri-eda) • [Model Sonuçları](#model-sonuclari) • [Web Paneli](#web-paneli) • [Kurulum](#kurulum)
+[İş Problemi](#is-problemi) • [Sistem Mimarisi](#sistem-mimarisi) • [Veri & EDA](#veri-eda) • [Model Sonuçları](#model-sonuclari) • [Web Paneli](#web-paneli) • [Kurulum](#kurulum)
 
 </div>
 
 ---
 
-## 🎯 Proje Özeti ve Temel Göstergeler
+<a id="is-problemi"></a>
+## 🎯 Hedef Kullanıcı, İş Problemi ve Temel Göstergeler
 
-| Veri Hacmi | Özellik Sayısı | Gerçek Gecikme Oranı | Şampiyon Model | Doğrulama Yöntemi | Açıklanabilirlik |
+- **Hedef Kullanıcı:** E-ticaret ve kargo şirketlerinin lojistik operasyon ve sevkiyat planlama ekipleri.
+- **Çözülen Problem:** Geç teslim edilen kargoların müşteri memnuniyetini düşürmesini ve operasyon maliyetlerini artırmasını sevkiyat öncesinde öngörememek.
+- **Sunulan Çözüm:** Harita tabanlı canlı rota risk tahmini, teslimat adresine daha yakın alternatif depo önerisi (ör. riski %74,9'dan %24,1'e düşüren yerel depo yönlendirmesi) ve şeffaf TreeSHAP karar destek ekranı.
+
+| Veri Hacmi | Coğrafi Kapsam | Gerçek Gecikme Oranı | Şampiyon Model | Doğrulama Yöntemi | Açıklanabilirlik & Çözüm |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **96.470** Gerçek Sipariş *(7 İlişkisel CSV)* | **18** Mühendislik Özelliği *(14 Girdi + 4 Oran)* | **%8,11** *(Ort. Mesafe: 599,9 km)* | **XGBoost** *(Gecikme Cezalı)* | **5-Fold Stratified CV** + %20 Test *(19.294)* | **TreeSHAP** + What-If Simülatörü |
+| **96.470** Gerçek Sipariş *(7 İlişkisel CSV)* | **27 Eyalet** + En Riskli **12 Koridor** | **%8,11** *(Ort. Mesafe: 599,9 km)* | **XGBoost** *(Gecikme Cezalı)* | **5-Fold Stratified CV** + %20 Test *(19.294)* | **TreeSHAP** + Alternatif Depo & What-If |
 
 ---
 
@@ -33,17 +39,17 @@
 ```mermaid
 flowchart LR
     A[("7 İlişkisel Olist CSV<br/>(Orders, Items, Products,<br/>Payments, Customers,<br/>Sellers, Geolocation)")] --> B["Veri Temizleme &<br/>18 Özellik Mühendisliği<br/>(Haversine, Desi, Hız)"]
-    B --> C["İstatistiksel EDA<br/>(Pearson Korelasyon,<br/>IQR & SciPy t-Testi)"]
+    B --> C["İstatistiksel & Coğrafi EDA<br/>(27 Eyalet Risk Haritası,<br/>Koridorlar & SciPy t-Testi)"]
     B --> D["Model Eğitimi & Optimizasyon<br/>(RandomizedSearchCV +<br/>5-Fold Stratified CV)"]
     D --> E["5 Makine Öğrenmesi Modeli<br/>(Şampiyon: Optimize XGBoost)"]
-    E --> F["FastAPI REST API<br/>(TreeSHAP + What-If +<br/>Yedekli Groq KargoBot)"]
-    F --> G["6 Sekmeli Web Paneli<br/>(Tailwind CSS + Chart.js)"]
+    E --> F["FastAPI REST API<br/>(Alternatif Depo + TreeSHAP +<br/>What-If + Yedekli Groq KargoBot)"]
+    F --> G["6 Sekmeli Web Paneli<br/>(Leaflet OpenStreetMap +<br/>Tailwind CSS + Chart.js)"]
 ```
 
 ---
 
 <a id="veri-eda"></a>
-## 🗄️ 7 Tablolu İlişkisel Veri Mimarisi & EDA
+## 🗄️ 7 Tablolu İlişkisel Veri Mimarisi & Coğrafi EDA
 
 Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) veri setindeki **7 farklı ilişkisel tablo** ortak anahtarlarla birleştirilmiştir:
 
@@ -54,8 +60,8 @@ Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle
 | `olist_products_dataset.csv` | `product_id` | Ürün ağırlığı (g), hacim (cm³), lojistik desi ağırlığı | Ağır ve büyük hacimli paketlerin aktarma riskini yakalar. |
 | `olist_order_payments_dataset.csv` | `order_id` | Taksit sayısı, ödeme tipi (Kredi Kartı / Boleto vb.) | Ödeme onay kanalının teslimat hızına etkisini ölçer. |
 | `olist_customers_dataset.csv` | `customer_id`, `zip_code` | Alıcı eyaleti ve posta kodu | Teslimat bölgesini ve varış koordinatını belirler. |
-| `olist_sellers_dataset.csv` | `seller_id`, `zip_code` | Satıcı eyaleti ve şehirler arası gönderim bayrağı | Çıkış noktasını ve eyaletler arası geçişi belirler. |
-| `olist_geolocation_dataset.csv` | `zip_code_prefix` | Haversine mesafe (km), günlük gerekli hız, km başına kargo | Enlem-boylamdan gerçek kuş uçuşu mesafeyi hesaplar. |
+| `olist_sellers_dataset.csv` | `seller_id`, `zip_code` | Satıcı eyaleti ve şehirler arası gönderim bayrağı | Çıkış deposunu ve eyaletler arası geçişi belirler. |
+| `olist_geolocation_dataset.csv` | `zip_code_prefix` | Haversine mesafe (km), günlük gerekli hız, 27 eyalet koordinatı | Enlem-boylamdan gerçek kuş uçuşu mesafeyi ve risk haritasını üretir. |
 
 <details>
 <summary><b>📐 Türetilen 18 Mühendislik Özelliğini ve Formülleri Görüntüle (Tıklayın)</b></summary>
@@ -73,6 +79,7 @@ Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle
 
 ### 📊 Veri Kalitesi, İstatistiksel Doğrulama ve Veri Sızıntısı Koruması
 
+- **Coğrafi Risk & Koridor Analizi:** 1.000.163 ham GPS kaydından 27 eyaletin medyan koordinatları, 10 ana depo merkezi ve en az 250 sipariş içeren en riskli 12 şehirler arası kargo koridoru (ör. `SP → AL` %26,27, `SP → MA` %21,18, `SP → BA` %14,95) çıkarılmıştır.
 - **Eksik & Aykırı Değer Politikası:** Eksik tarihli ve iptal edilen kayıtlar elenmiş; sayısal alanlardaki **511 eksik hücre** medyan ile doldurulmuştur. Zaman sütunlarındaki hatalı uç değerler alan sınırlarıyla kırpılırken (`np.clip`), IQR yöntemiyle tespit edilen uzak mesafe (7.502), ağır paket (13.702) ve yüksek kargo (9.694) kayıtları gerçek lojistik risk sinyali taşıdığı için ağaç tabanlı modellerde bilinçli olarak korunmuştur.
 - **SciPy Bağımsız Örneklem Welch t-Testi:** Geciken kargoların ortalama mesafesi **737,8 km**, zamanında ulaşanların ise **587,8 km** olarak ölçülmüştür. Yapılan istatistiksel test sonucunda **`t = 18,73` ve `p < 0,001`** elde edilerek mesafe farkının istatistiksel olarak anlamlı olduğu doğrulanmıştır.
 - **Veri Sızıntısı (Data Leakage) Önleme:** Teslimat sonrasında oluşan müşteri yorumları (`olist_order_reviews_dataset.csv`) ve kargoya veriliş tarihi (`order_delivered_carrier_date`) modele dahil edilmemiştir.
@@ -101,14 +108,14 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 
 | Sekme / Modül | Sunulan Yetenekler |
 | :--- | :--- |
-| **1. Genel Bakış & EDA** | 96.470 sipariş üzerinden aylık, bölgesel, mesafe, ödeme kanalı, Pearson korelasyon grafikleri, SciPy t-testi kartı ve seçili modele göre anlık güncellenen **Aktif Model Özet Şeridi** |
-| **2. Canlı Tahmin & SHAP** | Yarım daire risk göstergesi, canlı rota akışı, tıklanabilir 5 model kıyaslaması, resmi **TreeSHAP** analizi, **What-If simülatörü**, hazır müşteri bilgilendirme mesajı, PDF karar raporu ve Türkçe sesli özet |
-| **3. Toplu CSV Analizi** | Hazır 20 siparişlik veri seti (`data/ornek_siparisler.csv`) veya kullanıcı CSV'si ile canlı eşik kaydırıcısı, arama/sıralama/filtreleme, tek tıkla SHAP inceleme ve CSV indirme |
+| **1. Genel Bakış & Harita** | **Leaflet.js + OpenStreetMap** tabanlı Brezilya coğrafi risk haritası (eyalet balonları + riskli koridor çizgileri), tıklanabilir koridor listesi, aylık/bölgesel/mesafe/ödeme/korelasyon grafikleri, SciPy t-testi ve anlık güncellenen **Aktif Model Özet Şeridi** |
+| **2. Operasyon Haritası** | Harita üzerinden tıklayarak çıkış deposu ve varış noktası seçimi, canlı renkli rota çizimi, **Alternatif Yakın Depo Önerileri** (*Haritada Gör* / *Bu Depodan Çıkar*), What-If simülasyonu, sade risk nedenleri, açılır **TreeSHAP & 5 Model Teknik Detay**, hazır müşteri mesajı, PDF rapor ve Türkçe sesli özet |
+| **3. Toplu CSV Analizi** | Hazır 20 siparişlik veri seti (`data/ornek_siparisler.csv`) veya kullanıcı CSV'si ile canlı eşik kaydırıcısı, arama/sıralama/filtreleme, tek tıkla **Haritada Aç** aktarımı ve CSV indirme |
 | **4. Modeller & ROC** | Tıklanabilir 5-Fold CV karşılaştırma tablosu, aktif modeli vurgulayan ROC eğrisi, senkronize **2x2 Hata Matrisi**, eşik optimizasyon eğrisi ve özellik önem sıralaması |
-| **5. Tahmin Geçmişi** | Oturum boyunca yapılan canlı analizlerin zaman damgalı kaydı ve tek tıkla CSV dışa aktarımı |
-| **6. Akademik & Mimari** | 7 tablo birleştirme haritası, matematiksel formüller ve veri sızıntısı önleme politikası |
+| **5. Tahmin Geçmişi** | Oturum boyunca analiz edilen rotaların zaman damgalı kaydı ve tek tıkla CSV dışa aktarımı |
+| **6. Akademik & Şema** | Hedef kullanıcı ve iş problemi kartları, **7 Tablolu Görsel ER İlişki Şeması (SVG)**, tablo birleştirme gerekçeleri, matematiksel formüller ve veri sızıntısı önleme politikası |
 | **⚙️ Küresel Model Seçici & Sistem Ayarları** | Sayfa yenilemeden tüm sekmeleri güncelleyen üst model seçici, **4 renk teması** *(Klasik Kehribar, Gece Mavisi, Zümrüt Grafit, Projeksiyon Dostu Kurumsal Açık)*, **Sunum / Büyük Yazı Modu**, hazır operasyonel risk profilleri, SHAP özellik sayısı ve sesli okuma hız ayarları |
-| **🤖 KargoBot AI Asistanı** | `.env` üzerinden bağlanan canlı **Groq LLM** ile ekrandaki tahmin ve SHAP verilerini yorumlayan; API/internet olmadığında otomatik yerel asistana geçen hibrit sohbet botu |
+| **🤖 KargoBot AI Asistanı** | `.env` üzerinden bağlanan canlı **Groq LLM** ile ekrandaki rota, alternatif depo ve SHAP verilerini yorumlayan; API/internet olmadığında otomatik yerel asistana geçen hibrit sohbet botu |
 
 ---
 
@@ -119,20 +126,20 @@ mbu1-proje/
 ├── data/
 │   └── ornek_siparisler.csv      # 20 siparişlik hazır test şablonu
 ├── models/
-│   ├── eda_ozet.json             # EDA, korelasyon ve SciPy istatistik özeti
+│   ├── eda_ozet.json             # EDA, korelasyon, SciPy testi ve coğrafi harita özeti
 │   └── metrikler.json            # Model metrikleri, ROC ve 5-Fold CV raporları
 ├── notebooks/
-│   └── kesif.ipynb               # Pandas, SciPy, Matplotlib ve Seaborn EDA defteri
+│   └── kesif.ipynb               # Pandas, SciPy, Matplotlib ve Seaborn EDA + harita defteri
 ├── src/
 │   ├── __init__.py               # Paket giriş dosyası
-│   ├── veri.py                   # 7 CSV birleştirme, 18 özellik ve istatistiksel EDA
+│   ├── veri.py                   # 7 CSV birleştirme, 18 özellik, EDA ve coğrafi harita verisi
 │   ├── model.py                  # RandomizedSearchCV optimizasyonu, 5 model ve 5-Fold CV
 │   └── utils.py                  # Zamanlayıcı dekoratörü
 ├── tests/
 │   └── test_veri.py              # Pytest birim testleri
 ├── web/
-│   └── index.html                # 6 sekmeli SaaS kontrol paneli ve KargoBot arayüzü
-├── app.py                        # FastAPI sunucusu, TreeSHAP, What-If ve KargoBot
+│   └── index.html                # 6 sekmeli haritalı karar destek paneli ve KargoBot arayüzü
+├── app.py                        # FastAPI sunucusu, alternatif depo, TreeSHAP, What-If ve KargoBot
 ├── baslat.bat                    # Tek tıkla sunucu başlatma betiği
 ├── main.py                       # Veri işleme ve model eğitim akışı
 └── requirements.txt              # Gerekli Python paketleri
