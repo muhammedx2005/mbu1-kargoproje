@@ -1,8 +1,8 @@
-"""7 bağlantılı gerçek Olist E-Ticaret CSV dosyasından 18 özellik üretimi ve EDA."""
+"""7 bağlantılı gerçek Olist E-Ticaret CSV dosyasından 18 özellik üretimi, EDA ve coğrafi harita özeti."""
 
 import json
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -14,6 +14,66 @@ from src.utils import zamanlayici
 
 DATA_DIR = Path("data")
 MODELS_DIR = Path("models")
+
+EYALET_ISIMLERI: Dict[str, str] = {
+    "AC": "Acre",
+    "AL": "Alagoas",
+    "AM": "Amazonas",
+    "AP": "Amapá",
+    "BA": "Bahia",
+    "CE": "Ceará",
+    "DF": "Distrito Federal (Brasília)",
+    "ES": "Espírito Santo",
+    "GO": "Goiás",
+    "MA": "Maranhão",
+    "MG": "Minas Gerais",
+    "MS": "Mato Grosso do Sul",
+    "MT": "Mato Grosso",
+    "PA": "Pará",
+    "PB": "Paraíba",
+    "PE": "Pernambuco",
+    "PI": "Piauí",
+    "PR": "Paraná",
+    "RJ": "Rio de Janeiro",
+    "RN": "Rio Grande do Norte",
+    "RO": "Rondônia",
+    "RR": "Roraima",
+    "RS": "Rio Grande do Sul",
+    "SC": "Santa Catarina",
+    "SE": "Sergipe",
+    "SP": "São Paulo",
+    "TO": "Tocantins",
+}
+
+VARSAYILAN_EYALET_KOORD: Dict[str, Tuple[float, float]] = {
+    "AC": (-9.97, -67.81),
+    "AL": (-9.65, -35.73),
+    "AM": (-3.12, -60.02),
+    "AP": (0.03, -51.07),
+    "BA": (-12.97, -38.50),
+    "CE": (-3.73, -38.52),
+    "DF": (-15.79, -47.88),
+    "ES": (-20.32, -40.34),
+    "GO": (-16.68, -49.26),
+    "MA": (-2.53, -44.30),
+    "MG": (-19.92, -43.94),
+    "MS": (-20.47, -54.62),
+    "MT": (-15.60, -56.10),
+    "PA": (-1.45, -48.50),
+    "PB": (-7.12, -34.86),
+    "PE": (-8.05, -34.88),
+    "PI": (-5.09, -42.80),
+    "PR": (-25.43, -49.27),
+    "RJ": (-22.91, -43.17),
+    "RN": (-5.79, -35.21),
+    "RO": (-8.76, -63.90),
+    "RR": (2.82, -60.67),
+    "RS": (-30.03, -51.23),
+    "SC": (-27.60, -48.55),
+    "SE": (-10.95, -37.07),
+    "SP": (-23.55, -46.63),
+    "TO": (-10.18, -48.33),
+}
 
 
 def _haversine_km(
@@ -32,6 +92,110 @@ def _haversine_km(
         + np.cos(lat1_r) * np.cos(lat2_r) * np.sin(dlon / 2.0) ** 2
     )
     return 2.0 * dunya_yaricapi_km * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
+
+
+def _cografi_harita_ozeti_uret(
+    veri: pd.DataFrame,
+    y: pd.Series,
+    mesafe_serisi: pd.Series,
+    gercek_teslim_gun: pd.Series,
+) -> Dict[str, Any]:
+    """Veri setindeki gerçek eyalet koordinatları, gecikme oranları ve riskli kargo koridorlarını çıkarır."""
+    harita_df = pd.DataFrame({
+        "alici_eyalet": veri["customer_state"].fillna("SP"),
+        "satici_eyalet": veri["seller_state"].fillna("SP"),
+        "c_lat": veri["c_lat"].where(veri["c_lat"].between(-34.0, 6.0)),
+        "c_lng": veri["c_lng"].where(veri["c_lng"].between(-74.0, -34.0)),
+        "gecikti": y.values,
+        "mesafe_km": mesafe_serisi.values,
+        "teslim_gun": gercek_teslim_gun.values,
+    })
+
+    satici_adetleri = harita_df["satici_eyalet"].value_counts().to_dict()
+
+    eyalet_grup = harita_df.groupby("alici_eyalet").agg(
+        siparis_sayisi=("gecikti", "count"),
+        gecikme_orani=("gecikti", "mean"),
+        ort_mesafe_km=("mesafe_km", "mean"),
+        ort_teslim_gun=("teslim_gun", "mean"),
+        lat=("c_lat", "median"),
+        lng=("c_lng", "median"),
+    )
+
+    eyaletler: List[Dict[str, Any]] = []
+    koord_harita: Dict[str, Tuple[float, float]] = {}
+
+    for kod, satir in eyalet_grup.iterrows():
+        kod_str = str(kod)
+        vars_lat, vars_lng = VARSAYILAN_EYALET_KOORD.get(kod_str, (-15.79, -47.88))
+        lat_val = vars_lat if pd.isna(satir["lat"]) else round(float(satir["lat"]), 4)
+        lng_val = vars_lng if pd.isna(satir["lng"]) else round(float(satir["lng"]), 4)
+        koord_harita[kod_str] = (lat_val, lng_val)
+
+        satici_sayisi = int(satici_adetleri.get(kod_str, 0))
+        eyaletler.append({
+            "kod": kod_str,
+            "ad": EYALET_ISIMLERI.get(kod_str, kod_str),
+            "lat": lat_val,
+            "lng": lng_val,
+            "siparis_sayisi": int(satir["siparis_sayisi"]),
+            "satici_siparis_sayisi": satici_sayisi,
+            "gecikme_orani": round(float(satir["gecikme_orani"]) * 100.0, 2),
+            "ort_mesafe_km": round(float(satir["ort_mesafe_km"]), 1),
+            "ort_teslim_gun": round(float(satir["ort_teslim_gun"]), 1),
+        })
+
+    eyaletler.sort(key=lambda x: x["siparis_sayisi"], reverse=True)
+
+    depo_merkezleri = sorted(
+        [e for e in eyaletler if e["satici_siparis_sayisi"] >= 200],
+        key=lambda x: x["satici_siparis_sayisi"],
+        reverse=True,
+    )[:10]
+
+    depo_kodlari = {d["kod"] for d in depo_merkezleri}
+    for e in eyaletler:
+        e["depo_hub"] = e["kod"] in depo_kodlari
+
+    sehirler_arasi = harita_df[harita_df["satici_eyalet"] != harita_df["alici_eyalet"]]
+    koridor_grup = (
+        sehirler_arasi.groupby(["satici_eyalet", "alici_eyalet"])
+        .agg(
+            siparis_sayisi=("gecikti", "count"),
+            gecikme_orani=("gecikti", "mean"),
+            ort_mesafe_km=("mesafe_km", "mean"),
+        )
+        .reset_index()
+    )
+    yogun_koridorlar = koridor_grup[koridor_grup["siparis_sayisi"] >= 250].sort_values(
+        by="gecikme_orani", ascending=False
+    )
+
+    koridorlar: List[Dict[str, Any]] = []
+    for _, ksatir in yogun_koridorlar.head(12).iterrows():
+        c_kod = str(ksatir["satici_eyalet"])
+        v_kod = str(ksatir["alici_eyalet"])
+        c_lat, c_lng = koord_harita.get(c_kod, VARSAYILAN_EYALET_KOORD.get(c_kod, (-23.55, -46.63)))
+        v_lat, v_lng = koord_harita.get(v_kod, VARSAYILAN_EYALET_KOORD.get(v_kod, (-12.97, -38.50)))
+        koridorlar.append({
+            "cikis": c_kod,
+            "varis": v_kod,
+            "cikis_ad": EYALET_ISIMLERI.get(c_kod, c_kod),
+            "varis_ad": EYALET_ISIMLERI.get(v_kod, v_kod),
+            "cikis_lat": c_lat,
+            "cikis_lng": c_lng,
+            "varis_lat": v_lat,
+            "varis_lng": v_lng,
+            "siparis_sayisi": int(ksatir["siparis_sayisi"]),
+            "gecikme_orani": round(float(ksatir["gecikme_orani"]) * 100.0, 2),
+            "ort_mesafe_km": round(float(ksatir["ort_mesafe_km"]), 1),
+        })
+
+    return {
+        "eyaletler": eyaletler,
+        "depo_merkezleri": depo_merkezleri,
+        "koridorlar": koridorlar,
+    }
 
 
 @zamanlayici
@@ -131,7 +295,7 @@ def verileri_yukle_ve_birlestir(veri_klasoru: Path = DATA_DIR) -> pd.DataFrame:
 def veriyi_temizle_ve_hazirla(
     df: pd.DataFrame,
 ) -> Tuple[pd.DataFrame, pd.Series, Dict]:
-    """7 tablodan 18 mühendislik özelliği türetir ve kapsamlı EDA özetini üretir."""
+    """7 tablodan 18 mühendislik özelliği türetir ve kapsamlı EDA + coğrafi harita özetini üretir."""
     veri = df.copy()
     tablo_satirlari = df.attrs.get("tablo_satirlari", {})
 
@@ -204,7 +368,6 @@ def veriyi_temizle_ve_hazirla(
             eksik_doldurulan += eksik_adet
             ozellikler[sutun] = ozellikler[sutun].fillna(ozellikler[sutun].median())
 
-    # IQR yöntemiyle aykırı değer tespiti (lojistikte gerçek risk sinyali olduğu için silinmez)
     aykiri_ozet = {}
     for s_ad, etiket in [
         ("mesafe_km", "Mesafe (km)"),
@@ -217,7 +380,6 @@ def veriyi_temizle_ve_hazirla(
         ust_sinir = q3 + 1.5 * iqr
         aykiri_ozet[etiket] = int((ozellikler[s_ad] > ust_sinir).sum())
 
-    # Özelliklerin hedef değişkenle Pearson korelasyonu (mutlak değere göre ilk 8)
     korelasyon_etiket = {
         "mesafe_km": "Mesafe (km)",
         "gunluk_gerekli_hiz_km": "Günlük Gerekli Hız",
@@ -248,7 +410,6 @@ def veriyi_temizle_ve_hazirla(
         korelasyon_etiket.get(k, k): float(v) for k, v in en_guclu_kor.items()
     }
 
-    # SciPy Welch t-testi: Geciken vs Zamanında kargoların mesafe ortalaması farkı
     geciken_mesafe = ozellikler.loc[y == 1, "mesafe_km"]
     zamaninda_mesafe = ozellikler.loc[y == 0, "mesafe_km"]
     if len(geciken_mesafe) >= 2 and len(zamaninda_mesafe) >= 2:
@@ -265,13 +426,14 @@ def veriyi_temizle_ve_hazirla(
         round(float(zamaninda_mesafe.mean()), 1) if len(zamaninda_mesafe) else 0.0
     )
 
+    gercek_teslim_gun = (teslim - satin_alma).dt.days
     gecikme_df = pd.DataFrame({
         "ay": satin_alma.dt.month,
         "eyalet": veri["customer_state"].fillna("Bilinmiyor"),
         "gecikti": y,
         "mesafe_km": ozellikler["mesafe_km"],
         "odeme_tipi": veri["odeme_tipi"].fillna("other"),
-        "gercek_teslim_gun": (teslim - satin_alma).dt.days,
+        "gercek_teslim_gun": gercek_teslim_gun,
     })
 
     aylik = gecikme_df.groupby("ay")["gecikti"].mean().mul(100).round(2).to_dict()
@@ -317,6 +479,13 @@ def veriyi_temizle_ve_hazirla(
         .to_dict()
     )
 
+    cografi_harita = _cografi_harita_ozeti_uret(
+        veri=veri,
+        y=y,
+        mesafe_serisi=ozellikler["mesafe_km"],
+        gercek_teslim_gun=gercek_teslim_gun,
+    )
+
     eda_ozet = {
         "toplam_siparis": int(len(ozellikler)),
         "gecikme_orani": round(float(y.mean() * 100), 2),
@@ -341,13 +510,14 @@ def veriyi_temizle_ve_hazirla(
             "zamaninda_ort_mesafe": zamaninda_ort,
         },
         "tablo_satirlari": tablo_satirlari,
+        "cografi_harita": cografi_harita,
     }
 
     return ozellikler, y, eda_ozet
 
 
 def eda_ozetini_kaydet(eda_ozet: Dict, hedef_klasor: Path = MODELS_DIR) -> None:
-    """Dashboard EDA ve Akademik sekmesi için istatistik özetini JSON olarak kaydeder."""
+    """Dashboard EDA, Harita ve Akademik sekmesi için istatistik özetini JSON olarak kaydeder."""
     hedef_klasor.mkdir(parents=True, exist_ok=True)
     with open(hedef_klasor / "eda_ozet.json", "w", encoding="utf-8") as f:
         json.dump(eda_ozet, f, ensure_ascii=False, indent=2)
