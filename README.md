@@ -3,7 +3,7 @@
 <img src="assets/banner.jpeg" alt="KargoZeka AI Banner" width="100%" />
 
 # 📦 KargoZeka AI
-### Konum Tabanlı E-Ticaret Kargo Gecikme Tahmin, Risk Haritası ve Karar Destek Platformu
+### Konum & Zaman Tabanlı E-Ticaret Kargo Gecikme Tahmin, Risk Haritası ve Karar Destek Platformu
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -14,7 +14,7 @@
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-Dashboard-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Pytest](https://img.shields.io/badge/Pytest-Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
 
-**7 ayrı gerçek ilişkisel e-ticaret tablosunu** birleştirerek siparişlerin teslimat gecikme riskini kargo depodan çıkmadan önce tahmin eden; **etkileşimli Brezilya coğrafi risk haritası**, **tek tıkla alternatif yakın depo önerisi**, **resmi TreeSHAP açıklamaları**, **What-If simülasyonu** ve **canlı LLM destekli KargoBot AI asistanı** sunan uçtan uca lojistik karar destek platformu.
+**7 ayrı gerçek ilişkisel e-ticaret tablosunu** birleştirerek siparişlerin teslimat gecikme riskini kargo depodan çıkmadan önce tahmin eden; **12 aylık zaman kaydırıcılı (Time-Slider) coğrafi risk haritası**, **Eyalet × Ay zamansal ısı haritası**, **tek tıkla alternatif yakın depo önerisi**, **resmi TreeSHAP açıklamaları**, **What-If simülasyonu** ve **canlı LLM destekli KargoBot AI asistanı** sunan uçtan uca lojistik karar destek platformu.
 
 [İş Problemi](#is-problemi) • [Sistem Mimarisi](#sistem-mimarisi) • [Veri & EDA](#veri-eda) • [Model Sonuçları](#model-sonuclari) • [Ekran Görüntüleri](#ekran-goruntuleri) • [Web Paneli](#web-paneli) • [Kurulum](#kurulum)
 
@@ -26,12 +26,12 @@
 ## 🎯 Hedef Kullanıcı, İş Problemi ve Temel Göstergeler
 
 - **Hedef Kullanıcı:** E-ticaret ve kargo şirketlerinin lojistik operasyon ve sevkiyat planlama ekipleri.
-- **Çözülen Problem:** Geç teslim edilen kargoların müşteri memnuniyetini düşürmesini ve operasyon maliyetlerini artırmasını sevkiyat öncesinde öngörememek.
-- **Sunulan Çözüm:** Harita tabanlı canlı rota risk tahmini, teslimat adresine daha yakın alternatif depo önerisi (ör. riski %74,9'dan %24,1'e düşüren yerel depo yönlendirmesi) ve şeffaf TreeSHAP karar destek ekranı.
+- **Çözülen Problem:** Geç teslim edilen kargoların müşteri memnuniyetini düşürmesini ve operasyon maliyetlerini artırmasını sevkiyat öncesinde öngörememek; mevsimsel ve bölgesel darboğazları yıllık ortalamalar içinde gözden kaçırmak.
+- **Sunulan Çözüm:** Coğrafi ve zamansal (12 aylık animasyonlu) risk haritası, teslimat adresine daha yakın alternatif depo önerisi (ör. riski %74,9'dan %24,1'e düşüren yerel depo yönlendirmesi) ve şeffaf TreeSHAP karar destek ekranı.
 
-| Veri Hacmi | Coğrafi Kapsam | Gerçek Gecikme Oranı | Şampiyon Model | Doğrulama Yöntemi | Açıklanabilirlik & Çözüm |
+| Veri Hacmi | Coğrafi & Zamansal Kapsam | Gerçek Gecikme Oranı | Şampiyon Model | Doğrulama Yöntemi | Açıklanabilirlik & Çözüm |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **96.470** Gerçek Sipariş *(7 İlişkisel CSV)* | **27 Eyalet** + En Riskli **12 Koridor** | **%8,11** *(Ort. Mesafe: 599,9 km)* | **XGBoost** *(Gecikme Cezalı)* | **5-Fold Stratified CV** + %20 Test *(19.294)* | **TreeSHAP** + Alternatif Depo & What-If |
+| **96.470** Gerçek Sipariş *(7 İlişkisel CSV)* | **27 Eyalet** • **12 Ay** Zaman Haritası + **12 Koridor** | **%8,11** *(Ort. Mesafe: 599,9 km)* | **XGBoost** *(Gecikme Cezalı)* | **5-Fold Stratified CV** + %20 Test *(19.294)* | **TreeSHAP** + Alternatif Depo & What-If |
 
 ---
 
@@ -41,17 +41,17 @@
 ```mermaid
 flowchart LR
     A[("7 İlişkisel Olist CSV<br/>(Orders, Items, Products,<br/>Payments, Customers,<br/>Sellers, Geolocation)")] --> B["Veri Temizleme &<br/>18 Özellik Mühendisliği<br/>(Haversine, Desi, Hız)"]
-    B --> C["İstatistiksel & Coğrafi EDA<br/>(27 Eyalet Risk Haritası,<br/>Koridorlar & SciPy t-Testi)"]
+    B --> C["İstatistiksel, Coğrafi & Zamansal EDA<br/>(27 Eyalet × 12 Ay Risk Haritası,<br/>Koridorlar & SciPy t-Testi)"]
     B --> D["Model Eğitimi & Optimizasyon<br/>(RandomizedSearchCV +<br/>5-Fold Stratified CV)"]
     D --> E["5 Makine Öğrenmesi Modeli<br/>(Şampiyon: Optimize XGBoost)"]
-    E --> F["FastAPI REST API<br/>(Alternatif Depo + TreeSHAP +<br/>What-If + Yedekli Groq KargoBot)"]
-    F --> G["6 Sekmeli Web Paneli<br/>(Leaflet OpenStreetMap +<br/>Tailwind CSS + Chart.js)"]
+    E --> F["FastAPI REST API<br/>(Zamansal Harita + Alternatif Depo +<br/>TreeSHAP + What-If + KargoBot)"]
+    F --> G["6 Sekmeli Web Paneli<br/>(Leaflet Time-Slider + Isı Haritası +<br/>Tailwind CSS + Chart.js)"]
 ```
 
 ---
 
 <a id="veri-eda"></a>
-## 🗄️ 7 Tablolu İlişkisel Veri Mimarisi & Coğrafi EDA
+## 🗄️ 7 Tablolu İlişkisel Veri Mimarisi & Coğrafi/Zamansal EDA
 
 Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) veri setindeki **7 farklı ilişkisel tablo** ortak anahtarlarla birleştirilmiştir:
 
@@ -81,7 +81,7 @@ Tek bir düz tablo yerine [Kaggle Olist Brazilian E-Commerce](https://www.kaggle
 
 ### 📊 Veri Kalitesi, İstatistiksel Doğrulama ve Veri Sızıntısı Koruması
 
-- **Coğrafi Risk & Koridor Analizi:** 1.000.163 ham GPS kaydından 27 eyaletin medyan koordinatları, 10 ana depo merkezi ve en az 250 sipariş içeren en riskli 12 şehirler arası kargo koridoru (ör. `SP → AL` %26,27, `SP → MA` %21,18, `SP → BA` %14,95) çıkarılmıştır.
+- **Coğrafi & Zamansal Risk Analizi:** 1.000.163 ham GPS kaydından 27 eyaletin medyan koordinatları, 10 ana depo merkezi, en riskli 12 şehirler arası kargo koridoru ve **12 aylık zamansal risk dağılımı** çıkarılmıştır. Yıllık ortalama %8,11 iken Şubat–Mart ve Kasım kampanya dönemlerinde gecikmelerin bölgesel olarak %25–%48 bandına sıçradığı tespit edilmiştir.
 - **Eksik & Aykırı Değer Politikası:** Eksik tarihli ve iptal edilen kayıtlar elenmiş; sayısal alanlardaki **511 eksik hücre** medyan ile doldurulmuştur. Zaman sütunlarındaki hatalı uç değerler alan sınırlarıyla kırpılırken (`np.clip`), IQR yöntemiyle tespit edilen uzak mesafe (7.502), ağır paket (13.702) ve yüksek kargo (9.694) kayıtları gerçek lojistik risk sinyali taşıdığı için ağaç tabanlı modellerde bilinçli olarak korunmuştur.
 - **SciPy Bağımsız Örneklem Welch t-Testi:** Geciken kargoların ortalama mesafesi **737,8 km**, zamanında ulaşanların ise **587,8 km** olarak ölçülmüştür. Yapılan istatistiksel test sonucunda **`t = 18,73` ve `p < 0,001`** elde edilerek mesafe farkının istatistiksel olarak anlamlı olduğu doğrulanmıştır.
 - **Veri Sızıntısı (Data Leakage) Önleme:** Teslimat sonrasında oluşan müşteri yorumları (`olist_order_reviews_dataset.csv`) ve kargoya veriliş tarihi (`order_delivered_carrier_date`) modele dahil edilmemiştir.
@@ -106,15 +106,15 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 ---
 
 <a id="ekran-goruntuleri"></a>
-## 📸 Uygulama Ekran Görüntüleri
+## 📸 Uygulama Ekran Görüntüleri ve Rapor Görselleri
 
-| Coğrafi Risk Haritası & Koridorlar | Canlı Operasyon & Alternatif Depo Önerisi |
+| Coğrafi & Zamansal Risk Haritası | Canlı Operasyon & Alternatif Depo Önerisi |
 | :---: | :---: |
 | ![Coğrafi Risk Haritası](assets/harita.png) | ![Operasyon Haritası](assets/operasyon.png) |
 
-<p align="center">
-  <img src="assets/er_sema.png" alt="7 Tablolu ER Veri Şeması" width="90%" />
-</p>
+| Zamansal Risk Isı Haritası (12 Eyalet × 12 Ay) | 7 Tablolu ER Veri İlişki Şeması |
+| :---: | :---: |
+| ![Zamansal Risk Isı Haritası](assets/zamansal_harita.png) | ![7 Tablolu ER Veri Şeması](assets/er_sema.png) |
 
 ---
 
@@ -123,7 +123,7 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 
 | Sekme / Modül | Sunulan Yetenekler |
 | :--- | :--- |
-| **1. Genel Bakış & Harita** | **Leaflet.js + OpenStreetMap** tabanlı Brezilya coğrafi risk haritası (eyalet balonları + riskli koridor çizgileri), tıklanabilir koridor listesi, aylık/bölgesel/mesafe/ödeme/korelasyon grafikleri, SciPy t-testi ve anlık güncellenen **Aktif Model Özet Şeridi** |
+| **1. Genel Bakış & Harita** | **Leaflet.js + OpenStreetMap** tabanlı Brezilya coğrafi ve **12 aylık zamansal risk haritası** *(Ay Kaydırıcısı + "Zamanı Oynat" animasyonu)*, tıklanabilir **12 Eyalet × 12 Ay Zamansal Risk Isı Haritası**, aya göre güncellenen koridor listesi, EDA grafikleri, SciPy t-testi ve **Aktif Model Özet Şeridi** |
 | **2. Operasyon Haritası** | Harita üzerinden tıklayarak çıkış deposu ve varış noktası seçimi, canlı renkli rota çizimi, **Alternatif Yakın Depo Önerileri** (*Haritada Gör* / *Bu Depodan Çıkar*), What-If simülasyonu, sade risk nedenleri, açılır **TreeSHAP & 5 Model Teknik Detay**, hazır müşteri mesajı, PDF rapor ve Türkçe sesli özet |
 | **3. Toplu CSV Analizi** | Hazır 20 siparişlik veri seti (`data/ornek_siparisler.csv`) veya kullanıcı CSV'si ile canlı eşik kaydırıcısı, arama/sıralama/filtreleme, tek tıkla **Haritada Aç** aktarımı ve CSV indirme |
 | **4. Modeller & ROC** | Tıklanabilir 5-Fold CV karşılaştırma tablosu, aktif modeli vurgulayan ROC eğrisi, senkronize **2x2 Hata Matrisi**, eşik optimizasyon eğrisi ve özellik önem sıralaması |
@@ -140,26 +140,27 @@ Gerçek kayıtlarda gecikme oranı **%8,11** olduğu için standart algoritmalar
 mbu1-proje/
 ├── assets/
 │   ├── banner.jpeg               # Proje kapak görseli
-│   ├── harita.png                # 1. Sekme — Coğrafi risk haritası ekran görüntüsü
+│   ├── harita.png                # 1. Sekme — Coğrafi ve zamansal risk haritası ekran görüntüsü
 │   ├── operasyon.png             # 2. Sekme — Canlı rota & alternatif depo ekran görüntüsü
+│   ├── zamansal_harita.png       # 1. Sekme — 12 Eyalet × 12 Ay zamansal risk ısı haritası
 │   └── er_sema.png               # 6. Sekme — 7 tablolu ER şeması ekran görüntüsü
 ├── data/
 │   └── ornek_siparisler.csv      # 20 siparişlik hazır test şablonu
 ├── models/
-│   ├── eda_ozet.json             # EDA, korelasyon, SciPy testi ve coğrafi harita özeti
+│   ├── eda_ozet.json             # EDA, korelasyon, SciPy testi, coğrafi ve aylık zamansal harita özeti
 │   └── metrikler.json            # Model metrikleri, ROC ve 5-Fold CV raporları
 ├── notebooks/
 │   └── kesif.ipynb               # Pandas, SciPy, Matplotlib ve Seaborn EDA + harita defteri
 ├── src/
 │   ├── __init__.py               # Paket giriş dosyası
-│   ├── veri.py                   # 7 CSV birleştirme, 18 özellik, EDA ve coğrafi harita verisi
+│   ├── veri.py                   # 7 CSV birleştirme, 18 özellik, EDA ve coğrafi/zamansal harita verisi
 │   ├── model.py                  # RandomizedSearchCV optimizasyonu, 5 model ve 5-Fold CV
 │   └── utils.py                  # Zamanlayıcı dekoratörü
 ├── tests/
 │   └── test_veri.py              # Pytest birim testleri
 ├── web/
-│   └── index.html                # 6 sekmeli haritalı karar destek paneli ve KargoBot arayüzü
-├── app.py                        # FastAPI sunucusu, alternatif depo, TreeSHAP, What-If ve KargoBot
+│   └── index.html                # 6 sekmeli coğrafi/zamansal haritalı karar destek paneli ve KargoBot
+├── app.py                        # FastAPI sunucusu, zamansal harita, alternatif depo, TreeSHAP ve KargoBot
 ├── baslat.bat                    # Tek tıkla sunucu başlatma betiği
 ├── main.py                       # Veri işleme ve model eğitim akışı
 └── requirements.txt              # Gerekli Python paketleri

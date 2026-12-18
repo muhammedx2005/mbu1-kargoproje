@@ -1,4 +1,4 @@
-"""7 bağlantılı gerçek Olist E-Ticaret CSV dosyasından 18 özellik üretimi, EDA ve coğrafi harita özeti."""
+"""7 bağlantılı gerçek Olist E-Ticaret CSV dosyasından 18 özellik üretimi, EDA ve coğrafi/zamansal harita özeti."""
 
 import json
 from pathlib import Path
@@ -100,7 +100,8 @@ def _cografi_harita_ozeti_uret(
     mesafe_serisi: pd.Series,
     gercek_teslim_gun: pd.Series,
 ) -> Dict[str, Any]:
-    """Veri setindeki gerçek eyalet koordinatları, gecikme oranları ve riskli kargo koridorlarını çıkarır."""
+    """Veri setindeki gerçek eyalet koordinatları, gecikme oranları, koridorlar ve aylık zamansal harita verisini çıkarır."""
+    ay_serisi = pd.to_datetime(veri["order_purchase_timestamp"]).dt.month
     harita_df = pd.DataFrame({
         "alici_eyalet": veri["customer_state"].fillna("SP"),
         "satici_eyalet": veri["seller_state"].fillna("SP"),
@@ -109,6 +110,7 @@ def _cografi_harita_ozeti_uret(
         "gecikti": y.values,
         "mesafe_km": mesafe_serisi.values,
         "teslim_gun": gercek_teslim_gun.values,
+        "ay": ay_serisi.values,
     })
 
     satici_adetleri = harita_df["satici_eyalet"].value_counts().to_dict()
@@ -191,10 +193,109 @@ def _cografi_harita_ozeti_uret(
             "ort_mesafe_km": round(float(ksatir["ort_mesafe_km"]), 1),
         })
 
+    aylik_eyaletler: Dict[str, List[Dict[str, Any]]] = {}
+    aylik_koridorlar: Dict[str, List[Dict[str, Any]]] = {}
+    aylik_ozet: Dict[str, Dict[str, Any]] = {}
+
+    for ay_no in range(1, 13):
+        ay_str = str(ay_no)
+        ay_df = harita_df[harita_df["ay"] == ay_no]
+        if ay_df.empty:
+            aylik_eyaletler[ay_str] = []
+            aylik_koridorlar[ay_str] = []
+            aylik_ozet[ay_str] = {"siparis_sayisi": 0, "gecikme_orani": 0.0}
+            continue
+
+        aylik_ozet[ay_str] = {
+            "siparis_sayisi": int(len(ay_df)),
+            "gecikme_orani": round(float(ay_df["gecikti"].mean()) * 100.0, 2),
+        }
+
+        ay_eyalet_grup = ay_df.groupby("alici_eyalet").agg(
+            siparis_sayisi=("gecikti", "count"),
+            gecikme_orani=("gecikti", "mean"),
+            ort_mesafe_km=("mesafe_km", "mean"),
+            ort_teslim_gun=("teslim_gun", "mean"),
+        )
+        ay_eyalet_liste: List[Dict[str, Any]] = []
+        for kod, satir in ay_eyalet_grup.iterrows():
+            kod_str = str(kod)
+            lat_val, lng_val = koord_harita.get(
+                kod_str, VARSAYILAN_EYALET_KOORD.get(kod_str, (-15.79, -47.88))
+            )
+            ay_eyalet_liste.append({
+                "kod": kod_str,
+                "ad": EYALET_ISIMLERI.get(kod_str, kod_str),
+                "lat": lat_val,
+                "lng": lng_val,
+                "siparis_sayisi": int(satir["siparis_sayisi"]),
+                "gecikme_orani": round(float(satir["gecikme_orani"]) * 100.0, 2),
+                "ort_mesafe_km": round(float(satir["ort_mesafe_km"]), 1),
+                "ort_teslim_gun": round(float(satir["ort_teslim_gun"]), 1),
+                "depo_hub": kod_str in depo_kodlari,
+            })
+        ay_eyalet_liste.sort(key=lambda x: x["siparis_sayisi"], reverse=True)
+        aylik_eyaletler[ay_str] = ay_eyalet_liste
+
+        ay_sa = ay_df[ay_df["satici_eyalet"] != ay_df["alici_eyalet"]]
+        ay_kor_liste: List[Dict[str, Any]] = []
+        if not ay_sa.empty:
+            ay_kor_grup = (
+                ay_sa.groupby(["satici_eyalet", "alici_eyalet"])
+                .agg(
+                    siparis_sayisi=("gecikti", "count"),
+                    gecikme_orani=("gecikti", "mean"),
+                    ort_mesafe_km=("mesafe_km", "mean"),
+                )
+                .reset_index()
+            )
+            yogun_ay_kor = ay_kor_grup[ay_kor_grup["siparis_sayisi"] >= 25]
+            if yogun_ay_kor.empty:
+                yogun_ay_kor = ay_kor_grup
+            yogun_ay_kor = yogun_ay_kor.sort_values(by="gecikme_orani", ascending=False)
+            for _, ksatir in yogun_ay_kor.head(10).iterrows():
+                c_kod = str(ksatir["satici_eyalet"])
+                v_kod = str(ksatir["alici_eyalet"])
+                c_lat, c_lng = koord_harita.get(c_kod, VARSAYILAN_EYALET_KOORD.get(c_kod, (-23.55, -46.63)))
+                v_lat, v_lng = koord_harita.get(v_kod, VARSAYILAN_EYALET_KOORD.get(v_kod, (-12.97, -38.50)))
+                ay_kor_liste.append({
+                    "cikis": c_kod,
+                    "varis": v_kod,
+                    "cikis_ad": EYALET_ISIMLERI.get(c_kod, c_kod),
+                    "varis_ad": EYALET_ISIMLERI.get(v_kod, v_kod),
+                    "cikis_lat": c_lat,
+                    "cikis_lng": c_lng,
+                    "varis_lat": v_lat,
+                    "varis_lng": v_lng,
+                    "siparis_sayisi": int(ksatir["siparis_sayisi"]),
+                    "gecikme_orani": round(float(ksatir["gecikme_orani"]) * 100.0, 2),
+                    "ort_mesafe_km": round(float(ksatir["ort_mesafe_km"]), 1),
+                })
+        aylik_koridorlar[ay_str] = ay_kor_liste
+
+    en_yogun_12 = [e["kod"] for e in eyaletler[:12]]
+    zamansal_degerler: List[List[Any]] = []
+    for kod in en_yogun_12:
+        satir_oranlari: List[Any] = []
+        for ay_no in range(1, 13):
+            alt = harita_df[(harita_df["alici_eyalet"] == kod) & (harita_df["ay"] == ay_no)]
+            satir_oranlari.append(
+                round(float(alt["gecikti"].mean()) * 100.0, 2) if len(alt) > 0 else None
+            )
+        zamansal_degerler.append(satir_oranlari)
+
     return {
         "eyaletler": eyaletler,
         "depo_merkezleri": depo_merkezleri,
         "koridorlar": koridorlar,
+        "aylik_eyaletler": aylik_eyaletler,
+        "aylik_koridorlar": aylik_koridorlar,
+        "aylik_ozet": aylik_ozet,
+        "zamansal_matris": {
+            "eyaletler": en_yogun_12,
+            "aylar": list(range(1, 13)),
+            "degerler": zamansal_degerler,
+        },
     }
 
 
@@ -295,7 +396,7 @@ def verileri_yukle_ve_birlestir(veri_klasoru: Path = DATA_DIR) -> pd.DataFrame:
 def veriyi_temizle_ve_hazirla(
     df: pd.DataFrame,
 ) -> Tuple[pd.DataFrame, pd.Series, Dict]:
-    """7 tablodan 18 mühendislik özelliği türetir ve kapsamlı EDA + coğrafi harita özetini üretir."""
+    """7 tablodan 18 mühendislik özelliği türetir ve kapsamlı EDA + coğrafi/zamansal harita özetini üretir."""
     veri = df.copy()
     tablo_satirlari = df.attrs.get("tablo_satirlari", {})
 

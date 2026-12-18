@@ -182,22 +182,22 @@
 
       <nav class="flex items-center gap-1 flex-nowrap overflow-x-auto py-1">
         <button onclick="sekmeAc('genel')" id="nav-genel" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold tema-vurgu-bg shadow-sm transition cursor-pointer">
-          1. Genel Bakış & Harita
+1. Genel Bakış & Harita
         </button>
         <button onclick="sekmeAc('tahmin')" id="nav-tahmin" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition cursor-pointer">
-          2. Operasyon Haritası
+2. Operasyon Haritası
         </button>
         <button onclick="sekmeAc('toplu')" id="nav-toplu" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition cursor-pointer">
-          3. Toplu CSV
+3. Toplu CSV
         </button>
         <button onclick="sekmeAc('modeller')" id="nav-modeller" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition cursor-pointer">
-          4. Modeller & ROC
+4. Modeller & ROC
         </button>
         <button onclick="sekmeAc('gecmis')" id="nav-gecmis" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition cursor-pointer">
-          5. Geçmiş
+5. Geçmiş
         </button>
         <button onclick="sekmeAc('akademik')" id="nav-akademik" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition cursor-pointer">
-          6. Akademik & Şema
+6. Akademik & Şema
         </button>
       </nav>
 
@@ -305,11 +305,11 @@
   </div>
 
   <main class="max-w-[1440px] mx-auto px-4 md:px-6 py-6 pb-24">
-    <!-- SEKME 1: GENEL BAKIŞ & COĞRAFİ VERİ SETİ HARİTASI -->
+    <!-- SEKME 1: GENEL BAKIŞ & COĞRAFİ / ZAMANSAL VERİ SETİ HARİTASI -->
     <section id="sekme-genel" class="sekme sekme-aktif space-y-6">
       <div>
-        <h1 class="text-2xl font-bold">Genel Bakış & Veri Seti Coğrafi Risk Haritası</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">96.470 gerçek Olist teslimatının bölgesel dağılımı, en riskli şehirler arası kargo koridorları ve aktif model performansı</p>
+        <h1 class="text-2xl font-bold">Genel Bakış & Coğrafi / Zamansal Risk Haritası</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">96.470 gerçek Olist teslimatının bölgesel ve aylık dağılımı, en riskli şehirler arası kargo koridorları ve aktif model performansı</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -335,16 +335,46 @@
         </div>
       </div>
 
-      <!-- Yeni: Coğrafi Veri Seti Risk Haritası -->
-      <div class="tema-kart border rounded-2xl p-5 shadow-sm">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+      <!-- Coğrafi & Zamansal Veri Seti Risk Haritası -->
+      <div class="tema-kart border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold">Olist Brezilya Veri Seti Coğrafi Risk Haritası</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Balon büyüklüğü sipariş yoğunluğunu, renk ise o bölgedeki gerçek gecikme oranını gösterir (bir koridora tıklayarak Operasyon Haritasında açabilirsiniz)</p>
+            <h2 class="text-base font-bold">Olist Brezilya Coğrafi & Zamansal Risk Haritası</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Balon büyüklüğü sipariş yoğunluğunu, renk gecikme oranını gösterir; aşağıdaki zaman çubuğu ile 12 ay boyunca risk değişimini canlı izleyebilirsiniz</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="edaHaritaKatmanDegistir('balon')" id="btn-hkat-balon" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold tema-vurgu-bg cursor-pointer">Eyalet Risk Balonları</button>
             <button onclick="edaHaritaKatmanDegistir('koridor')" id="btn-hkat-koridor" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold tema-ic border cursor-pointer">Riskli Koridor Çizgileri</button>
+          </div>
+        </div>
+
+        <!-- Zamansal Harita Kontrol Çubuğu (Time-Slider + Animasyon) -->
+        <div class="tema-ic border rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="zamanOynatDegistir()" id="btn-zaman-oynat" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition cursor-pointer">▶ Zamanı Oynat</button>
+              <button onclick="edaHaritaAyDegistir(0)" id="btn-tum-donem" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold tema-vurgu-bg transition cursor-pointer">Tüm Dönem</button>
+              <div id="harita-ay-etiket" class="text-xs font-extrabold tema-vurgu-metin px-2">Tüm Dönem (12 Ay)</div>
+            </div>
+            <div id="harita-ay-istatistik" class="px-3 py-1 rounded-full text-[11px] font-bold tema-kart border">Yükleniyor...</div>
+          </div>
+
+          <input id="harita-ay-slider" type="range" min="0" max="12" step="1" value="0" oninput="edaHaritaAyDegistir(parseInt(this.value, 10))" class="w-full tema-slider cursor-pointer" />
+
+          <div class="grid grid-cols-13 gap-1 text-[10px] text-center text-slate-500 dark:text-slate-400" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+            <button type="button" onclick="edaHaritaAyDegistir(0)" id="ay-btn-0" class="py-0.5 rounded font-bold tema-vurgu-metin cursor-pointer">Tümü</button>
+            <button type="button" onclick="edaHaritaAyDegistir(1)" id="ay-btn-1" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Oca</button>
+            <button type="button" onclick="edaHaritaAyDegistir(2)" id="ay-btn-2" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Şub</button>
+            <button type="button" onclick="edaHaritaAyDegistir(3)" id="ay-btn-3" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Mar</button>
+            <button type="button" onclick="edaHaritaAyDegistir(4)" id="ay-btn-4" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Nis</button>
+            <button type="button" onclick="edaHaritaAyDegistir(5)" id="ay-btn-5" class="py-0.5 rounded hover:opacity-80 cursor-pointer">May</button>
+            <button type="button" onclick="edaHaritaAyDegistir(6)" id="ay-btn-6" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Haz</button>
+            <button type="button" onclick="edaHaritaAyDegistir(7)" id="ay-btn-7" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Tem</button>
+            <button type="button" onclick="edaHaritaAyDegistir(8)" id="ay-btn-8" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Ağu</button>
+            <button type="button" onclick="edaHaritaAyDegistir(9)" id="ay-btn-9" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Eyl</button>
+            <button type="button" onclick="edaHaritaAyDegistir(10)" id="ay-btn-10" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Eki</button>
+            <button type="button" onclick="edaHaritaAyDegistir(11)" id="ay-btn-11" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Kas</button>
+            <button type="button" onclick="edaHaritaAyDegistir(12)" id="ay-btn-12" class="py-0.5 rounded hover:opacity-80 cursor-pointer">Ara</button>
           </div>
         </div>
 
@@ -363,9 +393,31 @@
           </div>
 
           <div class="xl:col-span-4 flex flex-col">
-            <div class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">En Riskli Şehirler Arası Koridorlar</div>
+            <div id="koridor-liste-baslik" class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">En Riskli Şehirler Arası Koridorlar</div>
             <div id="koridor-liste" class="space-y-2 overflow-y-auto max-h-[390px] pr-1"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Yeni: Eyalet x Ay Zamansal Risk Isı Haritası (Heatmap) -->
+      <div class="tema-kart border rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Zamansal Risk Isı Haritası (En Yoğun 12 Eyalet × 12 Ay)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Hangi eyalette hangi ay gecikmenin (%) tırmandığını gösterir — bir hücreye tıklayarak o eyalet ve ayı Operasyon Haritasında anında simüle edebilirsiniz</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[10px] text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-emerald-500/35 border border-emerald-500/50"></div>&lt;%7</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-amber-500/40 border border-amber-500/60"></div>%7–%11</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-orange-500/55 border border-orange-500/70"></div>%11–%16</div>
+            <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-rose-600/75 border border-rose-500"></div>&gt;%16 Kritik</div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] text-[11px] text-center border-separate border-spacing-1">
+            <thead id="zamansal-matris-baslik"></thead>
+            <tbody id="zamansal-matris-govde"></tbody>
+          </table>
         </div>
       </div>
 
@@ -463,7 +515,6 @@
       </div>
 
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <!-- Sol: Sade Operasyon Planlama Formu -->
         <div class="xl:col-span-4 tema-kart border rounded-2xl p-5 shadow-sm">
           <form id="tahmin-form" class="space-y-4">
             <div class="space-y-3">
@@ -551,7 +602,6 @@
               </div>
             </div>
 
-            <!-- Mühendislik / Gelişmiş Parametreler (Açılır Çekmece) -->
             <details open class="tema-ic border rounded-xl p-3 text-xs">
               <summary class="font-bold cursor-pointer select-none tema-vurgu-metin">Gelişmiş Parametreler & AI Motoru (Opsiyonel)</summary>
               <div class="space-y-3 mt-3 pt-3 border-t" style="border-color: var(--kenar);">
@@ -599,9 +649,7 @@
           </form>
         </div>
 
-        <!-- Sağ: Canlı Harita + Karar & Çözüm Merkezi -->
         <div class="xl:col-span-8 space-y-5">
-          <!-- Canlı Leaflet Rota Risk Haritası (Her Zaman Görünür) -->
           <div class="tema-kart border rounded-2xl p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -631,7 +679,6 @@
           </div>
 
           <div id="sonuc-icerik" class="hidden space-y-5 sekme-aktif">
-            <!-- Risk Göstergesi & Operasyon Kararı -->
             <div class="tema-kart border rounded-2xl p-5 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h2 class="text-base font-bold">Risk Skoru & Operasyon Kararı</h2>
@@ -683,7 +730,6 @@
               </div>
             </div>
 
-            <!-- Yeni: Harita Üstünde Çözüm — Alternatif Yakın Depo Önerileri -->
             <div id="alt-depo-kart" class="hidden tema-kart border border-emerald-500/45 rounded-2xl p-5 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
@@ -694,14 +740,12 @@
               <div id="alt-depo-liste" class="space-y-2.5 text-xs"></div>
             </div>
 
-            <!-- Operasyonel İyileştirme (What-If) -->
             <div id="what-if-kart" class="hidden tema-kart border rounded-2xl p-5 shadow-sm">
               <h2 class="text-sm font-bold tema-vurgu-metin mb-1">Süre ve Süreç İyileştirme Simülasyonu (What-If)</h2>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Depo değiştirmeden teslimat sözünü veya hazırlık süresini iyileştirerek kazanılacak risk puanı</p>
               <div id="what-if-liste" class="space-y-2 text-xs"></div>
             </div>
 
-            <!-- Sade Risk Nedenleri + Açılır TreeSHAP Teknik Detay -->
             <div class="tema-kart border rounded-2xl p-5 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -736,7 +780,6 @@
               </div>
             </div>
 
-            <!-- Hazır Müşteri Bilgilendirme -->
             <div class="tema-kart border rounded-2xl p-4 shadow-sm">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Hazır Müşteri Bilgilendirme Mesajı (SMS / E-posta)</div>
@@ -975,11 +1018,10 @@
         </div>
         <div class="tema-kart border rounded-2xl p-4">
           <div class="font-bold text-emerald-500 uppercase mb-1">Sunulan Çözüm</div>
-          <p class="text-slate-500 dark:text-slate-300">Harita tabanlı canlı risk tahmini, alternatif yakın depo önerisi ve şeffaf TreeSHAP karar destek ekranı.</p>
+          <p class="text-slate-500 dark:text-slate-300">Harita tabanlı canlı risk tahmini, zamansal ısı haritası, alternatif yakın depo önerisi ve şeffaf TreeSHAP karar destek ekranı.</p>
         </div>
       </div>
 
-      <!-- Yeni: 7 Tablolu ER / Veri İlişki Diyagramı (SVG) -->
       <div class="tema-kart border rounded-2xl p-6 shadow-sm overflow-x-auto">
         <h2 class="text-base font-bold mb-1">1. Veri Seti İlişki Haritası (7 Tablolu ER Şeması)</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">7 ilişkisel CSV tablosunun ortak anahtarlarla (Primary/Foreign Key) 18 özellikli karar matrisine dönüşümü</p>
@@ -993,7 +1035,6 @@
             </marker>
           </defs>
 
-          <!-- Bağlantı Okları -->
           <path d="M235 66 L346 175" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#ok)" />
           <text x="248" y="102" fill="#fbbf24" font-size="11" font-family="monospace">order_id</text>
 
@@ -1015,15 +1056,12 @@
           <path d="M620 330 L549 248" stroke="#10b981" stroke-width="2" fill="none" marker-end="url(#ok2)" />
           <text x="488" y="308" fill="#34d399" font-size="11" font-family="monospace">zip_code_prefix</text>
 
-          <!-- Posta kodu bağlantı hattı (customers + sellers -> geolocation) -->
           <path d="M830 94 L852 94 L852 330 L835 330" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#ok2)" />
           <path d="M830 212 L852 212" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" fill="none" />
 
-          <!-- Ana Çıktı Oku (Merkez -> Karar Destek Motoru, alttan temiz geçiş) -->
           <path d="M447 274 L447 392 L990 392 L990 272" stroke="#f59e0b" stroke-width="2.5" fill="none" marker-end="url(#ok)" />
           <text x="715" y="416" fill="#94a3b8" font-size="11" text-anchor="middle">96.470 teslimat • 18 özellik • %80 Eğitim / %20 Test • 5-Fold Stratified CV</text>
 
-          <!-- Sol 4 Tablo -->
           <g transform="translate(20,30)">
             <rect width="215" height="72" rx="10" fill="#18181b" stroke="#f59e0b" stroke-width="1.8" />
             <text x="12" y="24" fill="#fbbf24" font-size="12" font-weight="bold">olist_orders_dataset</text>
@@ -1049,7 +1087,6 @@
             <text x="12" y="60" fill="#a1a1aa" font-size="10">Taksit Sayısı, Kart / Banka Fişi</text>
           </g>
 
-          <!-- Merkez Birleşmiş Ana Tablo -->
           <g transform="translate(350,152)">
             <rect width="195" height="122" rx="14" fill="#1f2937" stroke="#f59e0b" stroke-width="2.5" />
             <text x="97" y="30" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">Ana Veri Matrisi</text>
@@ -1059,7 +1096,6 @@
             <text x="97" y="109" fill="#cbd5e1" font-size="10" text-anchor="middle">Welch t-testi: p &lt; 0.001</text>
           </g>
 
-          <!-- Orta-Sağ 3 Konum Tablosu -->
           <g transform="translate(620,58)">
             <rect width="210" height="72" rx="10" fill="#18181b" stroke="#10b981" stroke-width="1.8" />
             <text x="12" y="24" fill="#34d399" font-size="12" font-weight="bold">olist_customers</text>
@@ -1079,14 +1115,13 @@
             <text x="12" y="60" fill="#a1a1aa" font-size="10">Enlem/Boylam → Haversine (km)</text>
           </g>
 
-          <!-- Sağ Sonuç / Ürün Kutusu -->
           <g transform="translate(880,128)">
             <rect width="220" height="140" rx="14" fill="#064e3b" fill-opacity="0.35" stroke="#10b981" stroke-width="2.2" />
             <text x="110" y="30" fill="#34d399" font-size="13" font-weight="bold" text-anchor="middle">Karar Destek Motoru</text>
             <text x="110" y="55" fill="#f4f4f5" font-size="11" text-anchor="middle">Şampiyon XGBoost</text>
             <text x="110" y="74" fill="#f4f4f5" font-size="11" text-anchor="middle">TreeSHAP Açıklanabilirlik</text>
             <text x="110" y="93" fill="#f4f4f5" font-size="11" text-anchor="middle">Alternatif Depo &amp; What-If</text>
-            <text x="110" y="114" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Leaflet Canlı Risk Haritası</text>
+            <text x="110" y="114" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Leaflet Coğrafi/Zamansal Harita</text>
           </g>
         </svg>
       </div>
@@ -1222,6 +1257,7 @@
     let sonAltDepolar = [];
     let tumMetrikVerisi = null;
     let haritaVerisi = { eyaletler: [], depo_merkezleri: [], koridorlar: [] };
+    let edaGenelOzet = { toplam_siparis: 0, gecikme_orani: 0 };
     let eyaletSozluk = {};
 
     let edaHarita = null;
@@ -1229,6 +1265,8 @@
     let edaBalonKatman = null;
     let edaKoridorKatman = null;
     let aktifEdaKatman = "balon";
+    let aktifHaritaAy = 0;
+    let zamanOynatInterval = null;
 
     let canliHarita = null;
     let canliTileKatman = null;
@@ -1247,6 +1285,12 @@
     let konusuyorMu = false;
     let toastZamanlayici = null;
     const tumGrafikler = [];
+
+    const AY_ADLARI = [
+      "Tüm Dönem (12 Ay)", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs",
+      "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    ];
+    const AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 
     const TEMA_PALETLERI = {
       "gece-mavisi": { koyu: true, vurgu: "#06b6d4", ikincil: "#6366f1", cizgiDolgu: "rgba(6, 182, 212, 0.16)", onemRenk: "#06b6d4" },
@@ -1491,66 +1535,196 @@
 
     function edaHaritaKur() {
       if (typeof L === "undefined" || !haritaVerisi.eyaletler?.length) return;
-      if (edaHarita) return;
-      edaHarita = L.map("eda-harita", { zoomControl: true }).setView([-14.5, -51.5], 4);
-      edaTileKatman = L.tileLayer(haritaAltlikUrl(), { attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 18 }).addTo(edaHarita);
-      edaBalonKatman = L.layerGroup().addTo(edaHarita);
-      edaKoridorKatman = L.layerGroup();
+      if (!edaHarita) {
+        edaHarita = L.map("eda-harita", { zoomControl: true }).setView([-14.5, -51.5], 4);
+        edaTileKatman = L.tileLayer(haritaAltlikUrl(), { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(edaHarita);
+        edaBalonKatman = L.layerGroup().addTo(edaHarita);
+        edaKoridorKatman = L.layerGroup();
+      }
+      edaHaritaAyDegistir(0);
+      zamansalMatrisCiz();
+    }
 
-      haritaVerisi.eyaletler.forEach(e => {
-        const renk = riskRengiGetir(e.gecikme_orani);
-        const yaricap = Math.max(6, Math.min(24, Math.sqrt(e.siparis_sayisi) * 0.14));
-        const marker = L.circleMarker([e.lat, e.lng], {
-          radius: yaricap,
-          color: e.depo_hub ? "#ffffff" : renk,
-          weight: e.depo_hub ? 2.5 : 1.5,
-          fillColor: renk,
-          fillOpacity: 0.72
-        });
-        marker.bindPopup(`
-          <div style="min-width:175px;font-size:12px;">
-            <div style="font-weight:800;margin-bottom:4px;">${e.ad} (${e.kod})</div>
-            <div>Sipariş Hacmi: <strong>${e.siparis_sayisi.toLocaleString("tr-TR")}</strong></div>
-            <div>Gerçek Gecikme: <strong style="color:${renk};">%${e.gecikme_orani}</strong></div>
-            <div>Ort. Mesafe: <strong>${e.ort_mesafe_km} km</strong></div>
-            <div>Ort. Teslim: <strong>${e.ort_teslim_gun} gün</strong></div>
-            <button onclick="eyaleteRotaPlanla('${e.kod}')" style="margin-top:8px;width:100%;padding:5px 8px;border-radius:8px;background:#f59e0b;color:#fff;font-weight:700;border:none;cursor:pointer;">Operasyon Haritasında Aç →</button>
-          </div>
-        `);
-        marker.addTo(edaBalonKatman);
-      });
+    function edaHaritaAyDegistir(ay) {
+      aktifHaritaAy = Math.max(0, Math.min(12, Number(ay) || 0));
+      const slider = document.getElementById("harita-ay-slider");
+      if (slider) slider.value = String(aktifHaritaAy);
 
-      (haritaVerisi.koridorlar || []).forEach(k => {
-        const renk = riskRengiGetir(k.gecikme_orani);
-        const cizgi = L.polyline([[k.cikis_lat, k.cikis_lng], [k.varis_lat, k.varis_lng]], {
-          color: renk, weight: 3.2, opacity: 0.82, dashArray: "7 7"
+      const etiketEl = document.getElementById("harita-ay-etiket");
+      if (etiketEl) {
+        etiketEl.textContent = aktifHaritaAy === 0
+          ? "Tüm Dönem (12 Ay)"
+          : `${AY_ADLARI[aktifHaritaAy]} (${aktifHaritaAy}. Ay)`;
+      }
+
+      const tumBtn = document.getElementById("btn-tum-donem");
+      if (tumBtn) {
+        tumBtn.className = aktifHaritaAy === 0
+          ? "px-2.5 py-1.5 rounded-lg text-xs font-bold tema-vurgu-bg transition cursor-pointer"
+          : "px-2.5 py-1.5 rounded-lg text-xs font-bold tema-kart border transition cursor-pointer";
+      }
+
+      for (let i = 0; i <= 12; i++) {
+        const b = document.getElementById("ay-btn-" + i);
+        if (b) {
+          b.className = i === aktifHaritaAy
+            ? "py-0.5 rounded font-extrabold tema-vurgu-kutu tema-vurgu-metin cursor-pointer"
+            : "py-0.5 rounded hover:opacity-80 cursor-pointer";
+        }
+      }
+
+      let eyaletListesi = [];
+      let koridorListesi = [];
+      let ozetMetin = "";
+      let koridorBaslik = "En Riskli Şehirler Arası Koridorlar";
+
+      if (aktifHaritaAy === 0) {
+        eyaletListesi = haritaVerisi.eyaletler || [];
+        koridorListesi = haritaVerisi.koridorlar || [];
+        ozetMetin = `${Number(edaGenelOzet.toplam_siparis || 0).toLocaleString("tr-TR")} sipariş • Ort. Gecikme: %${edaGenelOzet.gecikme_orani || 0}`;
+        koridorBaslik = "En Riskli Koridorlar (Tüm Dönem)";
+      } else {
+        const ayStr = String(aktifHaritaAy);
+        eyaletListesi = haritaVerisi.aylik_eyaletler?.[ayStr] || [];
+        koridorListesi = haritaVerisi.aylik_koridorlar?.[ayStr] || [];
+        const oz = haritaVerisi.aylik_ozet?.[ayStr] || { siparis_sayisi: 0, gecikme_orani: 0 };
+        ozetMetin = `${Number(oz.siparis_sayisi || 0).toLocaleString("tr-TR")} sipariş • Gecikme: %${oz.gecikme_orani}`;
+        koridorBaslik = `En Riskli Koridorlar (${AY_ADLARI[aktifHaritaAy]})`;
+      }
+
+      const istatistikEl = document.getElementById("harita-ay-istatistik");
+      if (istatistikEl) istatistikEl.textContent = ozetMetin;
+      const baslikEl = document.getElementById("koridor-liste-baslik");
+      if (baslikEl) baslikEl.textContent = koridorBaslik;
+
+      if (edaHarita && edaBalonKatman && edaKoridorKatman) {
+        edaBalonKatman.clearLayers();
+        edaKoridorKatman.clearLayers();
+
+        const olcek = aktifHaritaAy === 0 ? 0.14 : 0.42;
+        eyaletListesi.forEach(e => {
+          const renk = riskRengiGetir(e.gecikme_orani);
+          const yaricap = Math.max(6, Math.min(24, Math.sqrt(e.siparis_sayisi) * olcek));
+          const marker = L.circleMarker([e.lat, e.lng], {
+            radius: yaricap,
+            color: e.depo_hub ? "#ffffff" : renk,
+            weight: e.depo_hub ? 2.5 : 1.5,
+            fillColor: renk,
+            fillOpacity: 0.74
+          });
+          const donemEtiket = aktifHaritaAy === 0 ? "Tüm Dönem" : AY_ADLARI[aktifHaritaAy];
+          marker.bindPopup(`
+            <div style="min-width:180px;font-size:12px;">
+              <div style="font-weight:800;margin-bottom:4px;">${e.ad} (${e.kod}) — ${donemEtiket}</div>
+              <div>Sipariş Hacmi: <strong>${e.siparis_sayisi.toLocaleString("tr-TR")}</strong></div>
+              <div>Gerçek Gecikme: <strong style="color:${renk};">%${e.gecikme_orani}</strong></div>
+              <div>Ort. Mesafe: <strong>${e.ort_mesafe_km} km</strong></div>
+              <div>Ort. Teslim: <strong>${e.ort_teslim_gun} gün</strong></div>
+              <button onclick="eyaleteRotaPlanla('${e.kod}', ${aktifHaritaAy})" style="margin-top:8px;width:100%;padding:5px 8px;border-radius:8px;background:#f59e0b;color:#fff;font-weight:700;border:none;cursor:pointer;">Operasyon Haritasında Aç →</button>
+            </div>
+          `);
+          marker.addTo(edaBalonKatman);
         });
-        cizgi.bindPopup(`
-          <div style="font-size:12px;">
-            <div style="font-weight:800;">${k.cikis_ad} (${k.cikis}) → ${k.varis_ad} (${k.varis})</div>
-            <div>Gecikme Oranı: <strong style="color:${renk};">%${k.gecikme_orani}</strong></div>
-            <div>Sipariş Adedi: <strong>${k.siparis_sayisi.toLocaleString("tr-TR")}</strong></div>
-            <div>Ort. Mesafe: <strong>${k.ort_mesafe_km} km</strong></div>
-            <button onclick="koridoruAnalizEt('${k.cikis}','${k.varis}')" style="margin-top:8px;width:100%;padding:5px 8px;border-radius:8px;background:#10b981;color:#fff;font-weight:700;border:none;cursor:pointer;">Bu Koridoru Simüle Et</button>
-          </div>
-        `);
-        cizgi.addTo(edaKoridorKatman);
-      });
+
+        koridorListesi.forEach(k => {
+          const renk = riskRengiGetir(k.gecikme_orani);
+          const cizgi = L.polyline([[k.cikis_lat, k.cikis_lng], [k.varis_lat, k.varis_lng]], {
+            color: renk, weight: 3.2, opacity: 0.84, dashArray: "7 7"
+          });
+          cizgi.bindPopup(`
+            <div style="font-size:12px;">
+              <div style="font-weight:800;">${k.cikis_ad} (${k.cikis}) → ${k.varis_ad} (${k.varis})</div>
+              <div>Gecikme Oranı: <strong style="color:${renk};">%${k.gecikme_orani}</strong></div>
+              <div>Sipariş Adedi: <strong>${k.siparis_sayisi.toLocaleString("tr-TR")}</strong></div>
+              <div>Ort. Mesafe: <strong>${k.ort_mesafe_km} km</strong></div>
+              <button onclick="koridoruAnalizEt('${k.cikis}','${k.varis}', ${aktifHaritaAy})" style="margin-top:8px;width:100%;padding:5px 8px;border-radius:8px;background:#10b981;color:#fff;font-weight:700;border:none;cursor:pointer;">Bu Koridoru Simüle Et</button>
+            </div>
+          `);
+          cizgi.addTo(edaKoridorKatman);
+        });
+      }
 
       const koridorAlani = document.getElementById("koridor-liste");
-      koridorAlani.innerHTML = (haritaVerisi.koridorlar || []).map(k => {
-        const renk = k.gecikme_orani >= 14 ? "text-rose-500" : k.gecikme_orani >= 10 ? "text-amber-500" : "text-emerald-500";
+      if (koridorAlani) {
+        koridorAlani.innerHTML = koridorListesi.length ? koridorListesi.map(k => {
+          const renk = k.gecikme_orani >= 14 ? "text-rose-500" : k.gecikme_orani >= 10 ? "text-amber-500" : "text-emerald-500";
+          return `
+            <button onclick="koridoruAnalizEt('${k.cikis}','${k.varis}', ${aktifHaritaAy})" type="button" class="w-full text-left tema-ic border rounded-xl p-3 hover:opacity-90 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold">${k.cikis} → ${k.varis} (${k.varis_ad})</div>
+                <div class="text-xs font-black ${renk}">%${k.gecikme_orani}</div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1">
+                <div>${k.siparis_sayisi.toLocaleString("tr-TR")} sipariş</div>
+                <div>Ort. ${k.ort_mesafe_km} km • Analiz Et →</div>
+              </div>
+            </button>`;
+        }).join("") : '<div class="tema-ic border rounded-xl p-4 text-xs text-slate-500 text-center">Bu ay için yoğun koridor kaydı bulunamadı.</div>';
+      }
+    }
+
+    function zamanOynatDegistir() {
+      const btn = document.getElementById("btn-zaman-oynat");
+      if (zamanOynatInterval) {
+        clearInterval(zamanOynatInterval);
+        zamanOynatInterval = null;
+        btn.textContent = "▶ Zamanı Oynat";
+        btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition cursor-pointer";
+        return;
+      }
+      btn.textContent = "⏸ Durdur";
+      btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer";
+      const sonraki = aktifHaritaAy >= 12 ? 1 : aktifHaritaAy + 1;
+      edaHaritaAyDegistir(sonraki);
+      zamanOynatInterval = setInterval(() => {
+        const siradaki = aktifHaritaAy >= 12 ? 1 : aktifHaritaAy + 1;
+        edaHaritaAyDegistir(siradaki);
+      }, 1300);
+    }
+
+    function zamansalMatrisCiz() {
+      const matris = haritaVerisi.zamansal_matris;
+      const baslikEl = document.getElementById("zamansal-matris-baslik");
+      const govdeEl = document.getElementById("zamansal-matris-govde");
+      if (!matris || !baslikEl || !govdeEl) return;
+
+      baslikEl.innerHTML = `
+        <tr>
+          <th class="text-left px-2 py-1.5 text-slate-500 dark:text-slate-400 font-bold">Eyalet</th>
+          ${AY_KISA.map((kisa, idx) => `
+            <th class="px-1 py-1.5">
+              <button type="button" onclick="edaHaritaAyDegistir(${idx + 1})" class="w-full py-1 rounded hover:opacity-80 font-bold text-slate-600 dark:text-slate-300 cursor-pointer" title="${AY_ADLARI[idx + 1]} ayını haritada göster">${kisa}</button>
+            </th>
+          `).join("")}
+        </tr>`;
+
+      govdeEl.innerHTML = matris.eyaletler.map((kod, sIdx) => {
+        const eyaletBilgi = eyaletSozluk[kod] || { ad: kod };
+        const hucreler = (matris.degerler[sIdx] || []).map((val, aIdx) => {
+          const ayNo = aIdx + 1;
+          if (val === null || val === undefined) {
+            return '<td class="rounded-lg py-1.5 tema-ic text-slate-400">-</td>';
+          }
+          let sinif = "bg-emerald-500/30 border-emerald-500/45 text-emerald-950 dark:text-emerald-200";
+          if (val >= 16) sinif = "bg-rose-600/80 border-rose-500 text-white";
+          else if (val >= 11) sinif = "bg-orange-500/60 border-orange-500/75 text-white";
+          else if (val >= 7) sinif = "bg-amber-500/35 border-amber-500/55 text-amber-950 dark:text-amber-200";
+
+          return `
+            <td class="p-0">
+              <button type="button" onclick="eyaleteRotaPlanla('${kod}', ${ayNo})" title="${eyaletBilgi.ad} (${kod}) - ${AY_ADLARI[ayNo]}: %${val} gecikme (Simüle etmek için tıklayın)" class="w-full rounded-lg border py-1.5 font-bold transition hover:scale-105 cursor-pointer ${sinif}">
+                %${val.toFixed(1)}
+              </button>
+            </td>`;
+        }).join("");
+
         return `
-          <button onclick="koridoruAnalizEt('${k.cikis}','${k.varis}')" type="button" class="w-full text-left tema-ic border rounded-xl p-3 hover:opacity-90 transition cursor-pointer">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-bold">${k.cikis} → ${k.varis} (${k.varis_ad})</div>
-              <div class="text-xs font-black ${renk}">%${k.gecikme_orani}</div>
-            </div>
-            <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1">
-              <div>${k.siparis_sayisi.toLocaleString("tr-TR")} sipariş</div>
-              <div>Ort. ${k.ort_mesafe_km} km • Analiz Et →</div>
-            </div>
-          </button>`;
+          <tr>
+            <td class="text-left px-2 py-1.5 font-bold whitespace-nowrap tema-ic rounded-lg" title="${eyaletBilgi.ad}">
+              ${kod} <strong class="font-normal text-[10px] text-slate-500">${eyaletBilgi.ad.split(" ")[0]}</strong>
+            </td>
+            ${hucreler}
+          </tr>`;
       }).join("");
     }
 
@@ -1572,15 +1746,18 @@
         : "px-3 py-1.5 rounded-lg text-xs font-bold tema-ic border cursor-pointer";
     }
 
-    function eyaleteRotaPlanla(varisKod) {
-      koridoruAnalizEt("SP", varisKod);
+    function eyaleteRotaPlanla(varisKod, ay = 0) {
+      koridoruAnalizEt("SP", varisKod, ay);
     }
 
-    function koridoruAnalizEt(cikisKod, varisKod) {
+    function koridoruAnalizEt(cikisKod, varisKod, ay = 0) {
       ozelCikisKoord = null;
       ozelVarisKoord = null;
       document.getElementById("cikis_eyalet").value = cikisKod;
       document.getElementById("varis_eyalet").value = varisKod;
+      if (ay >= 1 && ay <= 12) {
+        document.getElementById("siparis_ayi").value = String(ay);
+      }
       konumSecimiDegisti(false);
       sekmeAc("tahmin");
       setTimeout(() => tahminCalistir(false), 220);
@@ -1599,7 +1776,7 @@
     function canliHaritaKur() {
       if (typeof L === "undefined" || canliHarita) return;
       canliHarita = L.map("canli-harita", { zoomControl: true }).setView([-16.2, -47.2], 4);
-      canliTileKatman = L.tileLayer(haritaAltlikUrl(), { attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 18 }).addTo(canliHarita);
+      canliTileKatman = L.tileLayer(haritaAltlikUrl(), { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(canliHarita);
       canliArkaPlanKatman = L.layerGroup().addTo(canliHarita);
       canliRotaKatman = L.layerGroup().addTo(canliHarita);
       altRotaKatman = L.layerGroup().addTo(canliHarita);
@@ -2402,6 +2579,7 @@
       const eda = await edaRes.json();
       hazirSenaryolar = await senaryoRes.json();
       tumMetrikVerisi = metrik;
+      edaGenelOzet = { toplam_siparis: eda.toplam_siparis, gecikme_orani: eda.gecikme_orani };
 
       haritaVerisi = eda.cografi_harita || { eyaletler: [], depo_merkezleri: [], koridorlar: [] };
       haritaVerisi.eyaletler.forEach(e => { eyaletSozluk[e.kod] = e; });

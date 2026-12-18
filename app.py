@@ -1,4 +1,4 @@
-"""KargoZeka AI — FastAPI Sunucusu, Konum Bazlı Risk Haritası, TreeSHAP, What-If ve KargoBot."""
+"""KargoZeka AI — FastAPI Sunucusu, Konum & Zamansal Risk Haritası, TreeSHAP, What-If ve KargoBot."""
 
 from datetime import datetime
 import io
@@ -40,12 +40,12 @@ def _env_yukle() -> None:
 
 
 def _cografi_harita_garantile(eda_veri: Dict[str, Any]) -> Dict[str, Any]:
-    """eda_ozet.json içinde coğrafi harita özeti yoksa ham CSV'lerden bir kez üretip kaydeder."""
+    """eda_ozet.json içinde coğrafi ve aylık zamansal harita özeti yoksa ham CSV'lerden bir kez üretip kaydeder."""
     mevcut = eda_veri.get("cografi_harita")
-    if mevcut and mevcut.get("eyaletler"):
+    if mevcut and mevcut.get("eyaletler") and mevcut.get("aylik_eyaletler"):
         return eda_veri
     if (DATA_DIR / "olist_orders_dataset.csv").exists():
-        print("[KargoZeka] Coğrafi risk haritası verisi hazırlanıyor (tek seferlik)...")
+        print("[KargoZeka] Coğrafi ve zamansal risk haritası verisi hazırlanıyor (tek seferlik)...")
         from src.veri import (
             eda_ozetini_kaydet,
             verileri_yukle_ve_birlestir,
@@ -55,7 +55,7 @@ def _cografi_harita_garantile(eda_veri: Dict[str, Any]) -> Dict[str, Any]:
         df_ham = verileri_yukle_ve_birlestir(DATA_DIR)
         _, _, yeni_eda = veriyi_temizle_ve_hazirla(df_ham)
         eda_ozetini_kaydet(yeni_eda, MODELS_DIR)
-        print("[KargoZeka] Coğrafi harita verisi models/eda_ozet.json içine kaydedildi.")
+        print("[KargoZeka] Coğrafi ve zamansal harita verisi models/eda_ozet.json içine kaydedildi.")
         return yeni_eda
     return eda_veri
 
@@ -708,14 +708,24 @@ def metrikleri_getir() -> Dict[str, Any]:
 
 @app.get("/api/eda")
 def eda_getir() -> Dict[str, Any]:
-    """7 gerçek tablodan çıkarılan EDA ve coğrafi harita özetini döner."""
+    """7 gerçek tablodan çıkarılan EDA ve coğrafi/zamansal harita özetini döner."""
     return eda_ozeti
 
 
 @app.get("/api/harita-veri")
-def harita_veri_getir() -> Dict[str, Any]:
-    """Brezilya eyalet risk haritası, depo merkezleri ve en riskli koridorları döner."""
-    return eda_ozeti.get("cografi_harita", {})
+def harita_veri_getir(ay: int = 0) -> Dict[str, Any]:
+    """Brezilya eyalet risk haritası, depo merkezleri ve koridorları (tüm dönem veya seçili ay) döner."""
+    harita = eda_ozeti.get("cografi_harita", {})
+    if 1 <= ay <= 12:
+        ay_str = str(ay)
+        return {
+            "ay": ay,
+            "eyaletler": harita.get("aylik_eyaletler", {}).get(ay_str, []),
+            "koridorlar": harita.get("aylik_koridorlar", {}).get(ay_str, []),
+            "ozet": harita.get("aylik_ozet", {}).get(ay_str, {}),
+            "depo_merkezleri": harita.get("depo_merkezleri", []),
+        }
+    return harita
 
 
 @app.get("/api/senaryolar")
